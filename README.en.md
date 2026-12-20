@@ -1,6 +1,6 @@
 <p align="center"><a href="README.md">简体中文</a>　·　<a href="README.ja.md">日本語</a>　·　<strong>English</strong></p>
 
-<p align="center"><strong>AI YEARBOOK</strong></p>
+[![AI Yearbook · A frog reading a year of conversations](.github/cover.png)](https://flapflops3.github.io/AI-Yearbook/en.html)
 
 <h1 align="center">My Year with AI</h1>
 
@@ -11,8 +11,6 @@
   <a href="https://flapflops3.github.io/AI-Yearbook/en.html"><strong>Browse the ten-page sample</strong></a>　·　
   <a href="https://github.com/Flapflops3/AI-Yearbook/releases/latest/download/AI-Yearbook-Walkthrough.mp4">Watch the 81-second walkthrough in Chinese</a>
 </p>
-
-[![Open the ten-page interactive yearbook with fictional sample data](media/cover.webp)](https://flapflops3.github.io/AI-Yearbook/en.html)
 
 Rediscover the project you spent months revising and the phrase you kept typing into chat
 
@@ -44,6 +42,8 @@ Your assistant designs the yearbook from scratch using the context it can access
 The [creative guidelines](gpt-yearbook/references/art-direction.md) also explain how to check the finished yearbook. The assistant compares it with a baseline version to verify the figures, readability, motion and interactions, then checks the layout on a phone screen. If the assistant can’t build a webpage in your environment, the toolkit includes an offline version you can open directly
 
 ## Inside the ten pages
+
+[![Open the ten-page interactive yearbook with fictional sample data](media/cover.webp)](https://flapflops3.github.io/AI-Yearbook/en.html)
 
 ### The phrase you typed most
 

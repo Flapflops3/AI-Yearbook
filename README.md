@@ -1,6 +1,6 @@
 <p align="center"><strong>简体中文</strong>　·　<a href="README.ja.md">日本語</a>　·　<a href="README.en.md">English</a></p>
 
-<p align="center"><strong>AI YEARBOOK</strong></p>
+[![AI Yearbook · 青蛙翻看记录了一年对话的年鉴](.github/cover.png)](https://flapflops3.github.io/AI-Yearbook/?lang=zh-CN)
 
 <h1 align="center">我和 AI 的这一年</h1>
 
@@ -11,8 +11,6 @@
   <a href="https://flapflops3.github.io/AI-Yearbook/?lang=zh-CN"><strong>在线翻看十页样本</strong></a>　·　
   <a href="https://github.com/Flapflops3/AI-Yearbook/releases/latest/download/AI-Yearbook-Walkthrough.mp4">81 秒使用演示</a>
 </p>
-
-[![打开虚构样本，翻看十页互动年报](media/cover.webp)](https://flapflops3.github.io/AI-Yearbook/?lang=zh-CN)
 
 哪件作品让你反复改了好几个月，哪句话你对 AI 说了又说
 
@@ -44,6 +42,8 @@
 [创作说明](gpt-yearbook/references/art-direction.md)里也约定了如何检查成品。助手会对照保底版核对数据、可读性、动效和交互，检查手机上的显示。当前环境无法制作网页时，工具包里还备有可直接打开的离线版
 
 ## 十页里有什么
+
+[![打开虚构样本，翻看十页互动年报](media/cover.webp)](https://flapflops3.github.io/AI-Yearbook/?lang=zh-CN)
 
 ### 你发得最多的一句话
 

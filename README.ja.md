@@ -1,6 +1,6 @@
 <p align="center"><a href="README.md">简体中文</a>　·　<strong>日本語</strong>　·　<a href="README.en.md">English</a></p>
 
-<p align="center"><strong>AI YEARBOOK</strong></p>
+[![AI Yearbook · 一年分の会話をまとめた年鑑を読むカエル](.github/cover.png)](https://flapflops3.github.io/AI-Yearbook/ja.html)
 
 <h1 align="center">AI と過ごした一年</h1>
 
@@ -11,8 +11,6 @@
   <a href="https://flapflops3.github.io/AI-Yearbook/ja.html"><strong>全10ページのサンプルを見る</strong></a>　·　
   <a href="https://github.com/Flapflops3/AI-Yearbook/releases/latest/download/AI-Yearbook-Walkthrough.mp4">81秒でわかる使い方（中国語）</a>
 </p>
-
-[![架空のデータで作った全10ページの年鑑を開く](media/cover.webp)](https://flapflops3.github.io/AI-Yearbook/ja.html)
 
 何か月もかけて手直しした作品や、AI に何度も送ったひと言を覚えていますか
 
@@ -44,6 +42,8 @@
 [制作ガイド](gpt-yearbook/references/art-direction.md)には、仕上がりの確認方法も記載しています。アシスタントは基本版と見比べながら、数値、読みやすさ、アニメーション、操作性を確かめ、スマートフォンでの表示も確認します。ウェブページを作れない環境でも、ツールキットに入っているオフライン版をそのまま開けます
 
 ## 全10ページの見どころ
+
+[![架空のデータで作った全10ページの年鑑を開く](media/cover.webp)](https://flapflops3.github.io/AI-Yearbook/ja.html)
 
 ### いちばんよく送ったひと言
 
