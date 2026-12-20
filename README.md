@@ -1,6 +1,6 @@
 <p align="center"><strong>简体中文</strong>　·　<a href="README.ja.md">日本語</a>　·　<a href="README.en.md">English</a></p>
 
-[![AI Yearbook · 青蛙翻看记录了一年对话的年鉴](.github/cover.png)](https://flapflops3.github.io/AI-Yearbook/?lang=zh-CN)
+[![AI Yearbook · 一本边走边把对话气泡往书页里塞的年鉴](.github/cover.png)](https://flapflops3.github.io/AI-Yearbook/?lang=zh-CN)
 
 <h1 align="center">我和 AI 的这一年</h1>
 

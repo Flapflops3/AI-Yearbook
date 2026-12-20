@@ -1,6 +1,6 @@
 <p align="center"><a href="README.md">简体中文</a>　·　<strong>日本語</strong>　·　<a href="README.en.md">English</a></p>
 
-[![AI Yearbook · 一年分の会話をまとめた年鑑を読むカエル](.github/cover.png)](https://flapflops3.github.io/AI-Yearbook/ja.html)
+[![AI Yearbook · ページから飛び出した吹き出しを押さえながら歩く年鑑](.github/cover.png)](https://flapflops3.github.io/AI-Yearbook/ja.html)
 
 <h1 align="center">AI と過ごした一年</h1>
 
