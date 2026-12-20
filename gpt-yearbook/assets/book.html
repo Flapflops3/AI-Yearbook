@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="$theme" data-layout="$layout" data-button="$button" data-motion="$motion" data-lettering="$lettering" data-track="$track" data-stats="$stats" data-pulse="$pulse" data-kind="$kind">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<title>$year · $title</title>
+<style>$style</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><div class="scene">$photo<div class="field">$art</div></div></div>
+<header>
+  <div class="brand"><strong>$brand</strong><small>$badge</small></div>
+  <div class="dragzone" aria-hidden="true"></div>
+  <div class="tools">
+    <button id="restorelook" hidden>原版</button>
+    <button id="music" type="button" aria-label="播放配乐 · 继续" aria-pressed="false" title="播放配乐 · 继续"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+    <button id="stop" hidden>停止录制</button>
+  </div>
+  <div class="windowkeys">
+    <button id="min" class="native" aria-label="最小化" title="最小化"></button>
+    <button id="quit" class="native" title="关闭" aria-label="关闭"></button>
+  </div>
+</header>
+<div hidden><button id="capture" type="button"></button><button id="replay" type="button"></button></div>
+<div id="toast" role="status" hidden></div><main>$pages</main>
+<div class="progress" aria-hidden="true"></div>
+<script id="yearbook-score" type="application/octet-stream">$music</script>
+<script>$sound</script><script>$js</script><script>$fx</script>
+</body>
+</html>

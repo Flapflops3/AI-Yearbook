@@ -1,0 +1,43 @@
+/* Theme, typography and the arrangement of the cover are separate choices. */
+html[data-lettering=playful]{--head:var(--title-custom,'Playful'),'Butter',var(--sans)}
+html[data-lettering=plain]{--head:var(--title-custom,'Round'),'Butter',var(--sans)}
+html[data-lettering=plain] :is(.collection-head h2,.echo-label,.peak-copy h2,.eyebrow b,.overline,.frames h2){font-family:var(--title-custom,'Butter'),'Round',var(--sans)}
+html[data-button=square] .final-tools button{border-radius:5px}
+html[data-button=glass] .final-tools #savefilm{background:color-mix(in srgb,var(--red) 11%,var(--paper));color:var(--red);border:1px solid var(--red)}
+html[data-button=quiet] .final-tools :is(#remix,#savefilm){border:0;background:none;color:var(--ink);border-radius:0;border-bottom:1px solid var(--red);padding:0 .4em}
+html[data-button=solid] .final-tools #remix{background:var(--panel);border-color:transparent}
+html[data-button=round] .final-tools button{border-radius:99px;padding-inline:1.6em}
+html[data-studio] .extra .inside{display:grid;gap:4vw;min-height:auto;padding-block:clamp(22px,4vw,80px);border-top:1px solid var(--line)}
+html .extra:is(.counts,.calendar) .inside{grid-template-columns:minmax(0,1fr)}
+html .extra.stories .inside{grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr)}
+.thumbnail:has(.press){container-type:inline-size}
+.thumbnail .press{--cardw:100cqw}
+.thumbnail .press b{font-size:9cqw;line-height:1.04}
+.thumbnail .press small{font-size:4.5cqw}
+.thumbnail .press em{transition:transform .75s var(--ease)}
+.specimen:hover .press em{transform:rotate(45deg)}
+html[data-layout=editorial] .press.p0{background:#fcf9ec;color:#253261}
+html[data-layout=editorial] .press.p1{background:#283867;color:#fffaea}
+html[data-layout=editorial] .press.p2{background:#f3bc8a;color:#3c322a}
+html[data-layout=editorial] .press.p3{background:#d1ded9;color:#174846}
+html[data-layout=editorial] .press.p4{background:#a9c3ce;color:#162b40}
+html[data-layout=editorial] .press em i{width:1.5%}
+.press:is(.p1,.p3) em{top:-12%;right:-7%;width:61%;transform:rotate(calc(20deg + var(--ang,0deg)*.05))}
+.press:is(.p1,.p3) em i{top:0;height:68%;width:2.5%;left:calc(var(--i)*4%);border-radius:8em;transform:translateY(calc(20% * sin(var(--i)*.4rad + var(--ang,0deg))))}
+.press.p2 em i,.press.p4 em i{box-sizing:border-box;border-radius:100%;transform:rotate(calc(12deg * var(--i)));width:55%;height:88%;background:none;left:22%;top:6%;border:.45vmin solid currentColor;transform-origin:50% 50%}
+.press.p4 em i{width:53%;height:53%;left:25%;top:25%;border-radius:18%;transform:rotate(calc(8deg * var(--i))) scale(calc(1.3 - .05 * var(--i)))}
+html[data-layout=editorial] .print,html[data-layout=editorial] .thumbnail{border-radius:3px}
+html[data-layout=poster] .press.p0 em i{height:26%;border-radius:30%}
+html[data-layout=poster] .studio .iris b{border-radius:1em}
+html[data-layout=poster] .thumbnail{border-radius:clamp(10px,1.5vw,32px)}
+@media screen and (min-width:900px) and (min-aspect-ratio:6/5) and (min-height:600px){
+ html[data-layout=editorial][data-studio] .mast{justify-content:flex-end;padding-inline:var(--gap);top:11%}
+ html[data-layout=editorial][data-studio] .mast .year{font-size:min(13.7vw,21svh);color:var(--red)}
+ html[data-layout=editorial][data-studio] .mast h1{font:550 min(3.45vw,calc(44vw / var(--title-chars,15)),5svh)/1.16 'Grotesk',var(--head);top:38%;left:var(--gap);bottom:auto;right:auto;max-width:46vw;text-align:left;white-space:nowrap}
+ html[data-layout=editorial][data-studio] .mast .intro{left:var(--gap);right:auto;top:81%;max-width:43vw;text-align:left;font:400 clamp(13px,1.17vw,24px)/1.35 var(--sans)}
+ html[data-layout=poster][data-studio] .mast .year{font-size:min(15vw,23svh)}
+ html[data-layout=poster][data-studio] .mast h1{font-size:clamp(23px,2.35vw,42px)}
+ html[data-layout=poster][data-studio] .mast .intro{font-weight:550;color:var(--ink)}
+}
+@media(max-width:890px){html .extra.stories .inside{grid-template-columns:minmax(0,1fr)}}
+@media print{.extra{break-inside:avoid}}

@@ -1,0 +1,46 @@
+/* Annual discoveries share one fixed stage so changing the selection never moves the controls. */
+.find-book{grid-column:1/-1;min-width:0;width:100%;isolation:isolate}
+.find-notes{min-width:0}
+.find-note{min-width:0;overflow-wrap:anywhere}
+.find-note+.find-note{margin-top:2.5rem}
+.find-tag{font:500 clamp(14px,1.15vw,20px)/1.45 var(--sans);letter-spacing:.05em;display:flex;align-items:center;gap:1.1em}
+.find-tag span{color:var(--muted);display:inline-flex;align-items:center;gap:1.1em}
+.find-tag span:before{content:"";height:1px;width:2.4em;background:currentColor;opacity:.6}
+.find-note h2{margin-block:clamp(20px,2.45vw,43px) clamp(16px,1.55vw,29px);font:400 clamp(42px,5.45vw,95px)/1.13 var(--head);letter-spacing:-.04em;color:var(--red);text-wrap:balance}
+.find-note.short h2{font-size:clamp(46px,7.4vw,130px)}
+.find-note.long h2{font-size:clamp(34px,4.25vw,74px)}
+.find-note p{max-width:32em;font:400 clamp(16px,1.45vw,25px)/1.72 var(--sans);color:var(--ink);text-wrap:pretty}
+.find-note small{max-width:42em;margin-top:1.15em;display:block;font:400 clamp(13px,1vw,18px)/1.65 var(--sans);color:var(--muted);text-wrap:pretty}
+.find-figure,.find-switch{display:none}
+@media screen{
+ .find-book.live{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);column-gap:5%;align-items:center}
+ .find-book.live .find-notes{grid-column:1;grid-row:1;display:grid;align-items:center}
+ .find-book.live .find-note{grid-area:1/1;margin:0}
+ .find-note[aria-hidden=true]{visibility:hidden;pointer-events:none}
+ .find-book.live .find-figure{grid-area:1/2;display:block;aspect-ratio:1;width:min(100%,59vh);justify-self:center;color:var(--red);touch-action:pan-y}
+ .find-figure canvas{display:block;width:100%;height:auto}
+ .find-book.live .find-switch{display:flex;grid-column:1/-1;justify-content:space-between;gap:clamp(6px,2.4vw,40px);max-width:42em;position:relative;margin-top:clamp(22px,3.2vw,54px);border-top:1px solid var(--line)}
+ .find-switch button{font:500 clamp(14px,1.14vw,20px)/1.35 var(--sans);position:relative;flex:1 1 0;min-width:0;min-height:50px;padding:1.05em 0 .65em;white-space:nowrap;color:var(--muted)}
+ .find-switch button[aria-pressed=true]{color:var(--red)}
+ .find-switch:before{content:"";position:absolute;top:-1px;height:2px;width:var(--marker-width);transform:translateX(var(--marker-x));background:var(--red)}
+ html:not(.still,[data-motion=calm],[data-motion=still]) .find-switch:before{transition:transform .5s var(--ease),width .5s var(--ease)}
+}
+@media screen and (max-width:760px){
+ .find-book.live{grid-template-columns:100%;column-gap:0}
+ .find-book.live .find-figure{grid-area:1/1;width:min(68vw,32svh,320px);margin-bottom:20px}
+ .find-book.live .find-notes{grid-area:2/1}
+ .find-note h2{font-size:clamp(39px,10vw,63px)}
+ .find-note.short h2{font-size:clamp(43px,13vw,76px)}
+ .find-note.long h2{font-size:clamp(29px,7.9vw,54px)}
+ .find-switch button{font-size:clamp(13px,3.6vw,16px)}
+}
+@media(prefers-reduced-motion:reduce){.find-switch:before{transition:none!important}}
+@media print{
+ .page.discoveries{break-inside:auto}
+ .page.discoveries .inside,.find-notes{display:block}
+ .find-note{break-inside:avoid;margin:0 0 1em}
+ .find-note+.find-note{margin-top:1.4em}
+ .find-note h2{margin:.35em 0}
+ .find-note p{font-size:14px;max-width:none}
+ .find-note small,.find-tag{font-size:12px;max-width:none}
+}

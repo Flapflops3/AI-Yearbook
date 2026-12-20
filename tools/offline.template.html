@@ -1,0 +1,167 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; frame-src blob:; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">
+<title>这一年 · 本地年报工坊</title>
+<style id="letters">@@FONTS@@</style>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#0f1011;color:#f9f9f3;font:16px Grotesk,Round,sans-serif;--y:#deff4a}
+body{margin:0}button,input,a{font:inherit;color:inherit}button,label[for],a{cursor:pointer}
+main{width:min(90%,1210px);margin:auto}header{display:flex;align-items:center;justify-content:space-between;padding-block:30px;border-bottom:1px solid #ffffff27}
+header b{font:800 23px Grotesk;letter-spacing:-.05em}small{font-size:13px;color:#b6b7b8}
+header small:before{content:'';display:inline-block;width:7px;height:7px;margin-right:9px;border-radius:100%;background:var(--y);vertical-align:2px}
+.wrap{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7%;min-height:min(740px,calc(100svh - 120px));padding:50px 0}
+h1{font:400 clamp(48px,5vw,80px)/1.1 Butter,Round;margin:0 0 16px}p{color:#b9bcbd;line-height:1.8;margin:.5em 0;font-size:clamp(14px,1.2vw,17px)}
+.mark{display:flex;align-items:center;gap:.05em;color:#f5f5ec;font:800 min(10.2vw,137px)/1 Grotesk;letter-spacing:-.075em;margin-bottom:.35em}
+.mark i{width:.74em;height:.74em;margin:0 .035em 0 .09em;border-radius:100%;background:repeating-conic-gradient(var(--y) 0deg 9deg,transparent 9deg 22.5deg);mask:radial-gradient(transparent 0 32%,#000 33%);animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.mark i{animation:none}}
+button,a,.file{display:inline-flex;align-items:center;justify-content:center;padding:0 20px;border:1px solid #ffffff35;border-radius:28px;background:none;min-height:45px;font-weight:500;text-decoration:none}
+button:hover,.file:hover,a:hover{background:#ffffff12}a.primary,button.primary{background:var(--y);color:#13140f;border:0;padding:0 27px;font-weight:700}
+.primary:hover{background:#eaff8b}button:disabled{opacity:.6;cursor:wait}
+.year{color:#f9f9f5;border:none;background:transparent;font:700 22px Grotesk;width:95px;padding:6px;text-align:right}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#files,#reference{width:1px;height:1px;position:absolute;opacity:0}#files:focus-visible+.file{outline:2px solid var(--y)}
+#count{padding:12px}#result{padding-bottom:6vh}#result .row{margin:0 0 15px}#out{width:100%;height:78vh;border:none;display:block;border-radius:14px;background:#0f1011}
+.action{margin-top:22px;padding-top:22px;border-top:1px solid #ffffff20}#info{min-height:26px;color:var(--y);font-size:14px}
+[hidden]{display:none!important}*:focus-visible{outline:2px solid var(--y);outline-offset:3px}
+@media(max-width:790px){header{padding-block:18px}.wrap{display:block;padding-block:32px}.mark{font-size:min(17vw,95px)}h1{font-size:48px}article{margin-bottom:26px}p{font-size:14px}.row{gap:5px}small{font-size:12px}}
+.file{padding:18px 24px;background:var(--y);border:0;color:#161814;font-weight:700}
+.file:hover{background:#ecff91}
+#json{padding:26px;border:1px dashed #ffffff45;border-radius:20px;transition:border .16s,background .16s}
+#json p{margin-top:0}
+#json small{display:block;margin-top:14px;padding:0}
+#previewpref{margin-left:32px;line-height:1.5}
+#artused{display:block;line-height:1.6;color:var(--y);margin-bottom:3px}
+#permission{display:grid;gap:8px;margin-top:14px}#permission label{display:flex;align-items:center;gap:9px;color:#c4c5c6;font-size:13px;line-height:1.65;cursor:pointer}
+#quotes,#topics,#artprefs{width:17px;height:17px;flex-shrink:0;accent-color:var(--y)}
+#choice{display:flex;flex-wrap:wrap;gap:5px;margin-top:15px}
+#choice:empty{display:none}
+#choice button{padding:3px 12px;min-height:36px;font-size:14px}
+#choice button[aria-pressed=true]{color:var(--y);border-color:var(--y)}
+body.drag #json{background:#deff4a0c;border-color:var(--y)}
+#make[hidden]{display:none}
+.codex{margin-top:32px;line-height:1.75;font-size:14px;color:#b9bcbd}
+.codex b{color:#f9f9f3;font-weight:600}
+.codex span{display:inline-block;color:var(--y);font-size:16px}
+.artrow{display:flex;align-items:center;gap:12px;min-height:42px;margin-top:7px}
+.artrow label,.artrow button{font-size:14px;color:var(--y);padding:0;min-height:36px;border:0}
+.artrow label{display:inline-flex;align-items:center;gap:8px}
+.artrow label:hover,.artrow button:hover{background:none;text-decoration:underline}
+.artrow img{width:40px;height:40px;border-radius:7px;object-fit:cover}
+.artrow small{line-height:1.45;font-size:12px}
+#reference:focus-visible+label{outline:2px solid var(--y)}
+@media(max-width:790px){.codex{margin-top:14px}.codex span{font-size:15px}.artrow{gap:8px;flex-wrap:wrap}.artrow small{flex:1;min-width:138px}}
+@media(max-width:790px){#json{padding:16px}#json .file{padding:12px 18px}}
+</style></head>
+<body><main><header><b>YEARBOOK</b><small>离线生成 · 文件留在浏览器里</small></header>
+<div class="wrap"><article><div class="mark" aria-hidden="true"><span id="century">20</span><i></i><span id="digit"></span></div>
+<h1>我和 AI 的这一年</h1><p>把 ChatGPT 对话做成有配乐的十页互动年报<br>可以保存海报，也可以录下整个浏览过程</p>
+<div class="codex"><b>用 Codex 制作</b><br>直接把 AI-Yearbook.zip 拖给 Codex，输入<br><span>用这个包生成我的年报</span></div></article>
+<section><div id="json"><p>拖入 ChatGPT 导出的 ZIP 或对话 JSON<br>在浏览器自动生成，无需解压</p>
+<input id="files" multiple type="file" accept=".zip,.json" aria-label="选择 ChatGPT 对话文件"><label for="files" class="file">选择 ChatGPT 导出文件</label><small id="count">支持多份 conversations.json · 自动识别年份</small></div>
+<div id="permission"><label><input id="topics" type="checkbox"> 展示常聊话题，仅用作年报内容</label><label><input id="quotes" type="checkbox"> 允许展示重复发过的常用短句，如「继续」「谢谢」</label><label><input id="artprefs" type="checkbox"> 允许参考我在对话中明确喜欢的美术细节</label><small id="previewpref" hidden>例如「我喜欢这部动画片头的分屏和大字」</small></div><div class="artrow"><input id="reference" type="file" accept="image/jpeg,image/png,image/webp" aria-label="选择风格参考图"><label for="reference"><img id="thumb" alt="" hidden><span id="artlabel">选择风格参考图</span></label><small id="artnote">选填 · 你的作品会出现在个人版封面</small><button id="clearref" type="button" hidden>移除</button></div>
+<div id="choice" aria-label="有记录的年份"></div>
+<div class="row action"><label>年份 <input id="year" type="number" min="1000" max="9999" class="year"></label><button id="make" class="primary" hidden>生成年报</button></div>
+<p id="info" role="status"></p></section></div>
+<section id="result" hidden><div class="row"><small><span id="artused" hidden></span>保存后用浏览器打开即可导出视频</small><a class="primary" id="save">保存年报</a></div>
+<iframe id="out" title="年报预览" sandbox="allow-scripts allow-downloads"></iframe></section></main>
+<script id="bundle" type="application/json">@@ENGINE@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const year=$('year'),note=$('info');
+let url,chosen=[],busy=false,manualYear=false,ref=null;
+const music=@@SCORE@@;
+@@ZIPCODE@@
+year.value=new Date().getFullYear();
+function draw(){const y=year.value.padEnd(4,'·');$('century').textContent=y.slice(0,2);$('digit').textContent=y.slice(2,4)}
+year.oninput=()=>{manualYear=true;draw();reset();for(const b of $('choice').children)b.setAttribute('aria-pressed',String(b.dataset.year===year.value))};
+$('choice').onclick=e=>{
+ if(busy||!e.target.dataset.year)return;
+ manualYear=true;year.value=e.target.dataset.year;draw();$('make').click();
+};
+function update(){reset();if(!busy&&chosen.length)$('make').click()}
+$('topics').onchange=$('quotes').onchange=update;
+$('artprefs').onchange=()=>{$('previewpref').hidden=!$('artprefs').checked;update()};
+draw();
+function reset(){
+  if(url){URL.revokeObjectURL(url);url=null}
+  $('save').removeAttribute('href');$('out').removeAttribute('src');$('result').hidden=true;
+  note.textContent='';
+}
+function selectFiles(input){
+ if(busy||!input?.length)return;
+ $('choice').replaceChildren();chosen=Array.from(input);$('make').hidden=false;
+ $('count').textContent='已选 '+chosen.length+' 份';
+ $('make').click();
+}
+$('files').onchange=()=>{selectFiles($('files').files);$('files').value=''};
+window.addEventListener('dragover',e=>{
+ if(!e.dataTransfer.types.includes('Files'))return;
+ e.preventDefault();document.body.classList.add('drag');
+});
+window.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drag')});
+window.addEventListener('drop',e=>{
+ if(!e.dataTransfer.files.length)return;
+ e.preventDefault();document.body.classList.remove('drag');selectFiles(e.dataTransfer.files)
+});
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>v.toLocaleString('en-US');
+function current(c){
+ if(Array.isArray(c.messages))return c.messages.map((m,i)=>[i,m]);
+ const chain=[],seen=new Set(),tree=c.mapping;
+ let p=c.current_node;
+ if(!tree||!p)return [];
+ while(p!=null){
+   if(seen.has(p)||!Object.hasOwn(tree,p))throw Error('存在无法定位当前分支的对话，请改用通用包处理');
+   seen.add(p);const node=tree[p];
+   chain.push([p,node.message]);p=node.parent;
+ }
+ return chain.reverse();
+}
+@@STATS@@
+@@ARTWORK@@
+function lock(on){
+ busy=on;
+ for(const id of ['make','files','year','quotes','topics','artprefs','reference','clearref'])$(id).disabled=on;
+}
+function setRef(art){
+ ref=art;$('clearref').hidden=$('thumb').hidden=!ref;
+ if(ref)$('thumb').src=ref.jpeg;
+ else $('thumb').removeAttribute('src');
+ $('artlabel').textContent=ref?'更换参考图':'选择风格参考图';
+ $('artnote').textContent=ref?'个人版保留图片，脱敏版不带图':'选填 · 你的作品会出现在个人版封面';
+}
+$('reference').onchange=async()=>{
+ const file=$('reference').files[0];
+ if(!file||busy)return;
+ reset();lock(true);setRef(null);
+ try{setRef(await artwork(file))}
+ catch(e){note.textContent=e.message}
+ finally{$('reference').value='';lock(false)}
+ if(ref)update();
+};
+$('clearref').onclick=()=>{if(!busy){setRef(null);update()}};
+
+$('make').onclick=async()=>{
+ if(busy)return;
+ reset();lock(true);
+ try{
+   if(manualYear&&!year.value.match(/^[1-9]\d{3}$/))throw Error('请填写四位年份');
+   note.textContent='正在排版';
+   const {items,chart,poster,stats,pulse,intro,art}=await analyzeLocal();
+   $('artused').hidden=!$('artprefs').checked;$('artused').textContent=art.note;
+   const y=year.value;
+   const vars={YEAR:y,YA:y.slice(0,2),YB:y.slice(2),SCOPE:'所给 ChatGPT 记录 · 本机时区',INTRO:intro,
+     REFMODE:[ref?'ref-art'+(ref.x<48?' ref-right':''):'',art.classes].join(' ').trim(),TOTALS:[...stats,0,0,0,0].join(','),PULSE:pulse.join(',')};
+   items.forEach(([t,b,k],i)=>Object.assign(vars,{['TITLE'+i]:t,['BODY'+i]:b,['TAG'+i]:k}));
+   const html=JSON.parse($('bundle').textContent).replace(/__([A-Z]+\d?)__/g,(match,key)=>key==='STATS'?chart:key==='POSTER'?poster:key==='MUSIC'?music:key==='REFCSS'?styleFor(ref)+(art.classes.includes('art-grain')?grainStyle():''):Object.hasOwn(vars,key)?esc(vars[key]):match)
+      .replace('<style>',()=>'<style>'+$('letters').textContent);
+   if(url)URL.revokeObjectURL(url);
+   url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+   $('save').href=url;$('save').download='Yearbook-'+y+'.html';
+   $('result').hidden=false;$('out').src=url;note.textContent=y+' 年 · 十页年报已生成';
+   $('result').scrollIntoView({behavior:'instant'});
+ }catch(e){note.textContent=e.message}
+ finally{lock(false)}
+};
+</script></body></html>

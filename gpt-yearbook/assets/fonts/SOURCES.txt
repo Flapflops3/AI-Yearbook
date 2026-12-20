@@ -1,0 +1,32 @@
+Local WOFF2 subsets under the SIL Open Font License 1.1
+Individual original URLs and Unicode ranges are recorded in index.json
+
+Google Fonts subsets are included as supplied
+https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400..500&family=Manrope:wght@200..800&display=swap
+https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&family=ZCOOL+KuaiLe&display=swap
+
+Year — Cormorant Garamond Italic, Latin, Google Fonts v21
+Copyright 2015 The Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
+https://github.com/google/fonts/tree/main/ofl/cormorantgaramond
+
+Grotesk — Manrope, Latin, Google Fonts v23
+Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+https://github.com/google/fonts/tree/main/ofl/manrope
+
+Round — Resource Han Rounded CN Regular v0.990
+Copyright © 2018—2019 Cyano Hao. Portions © 2014, 2015, 2018 Adobe (http://www.adobe.com/).
+https://github.com/CyanoHao/Resource-Han-Rounded/releases/tag/v0.990
+https://github.com/CyanoHao/Resource-Han-Rounded/blob/master/OFL-License.txt
+ResourceHanRoundedCN-Regular.ttf converted to three unhinted WOFF2 subsets via FontTools
+Coverage includes all 6,763 GB2312 ideographs, additional characters and punctuation
+
+Butter — ZCOOL QingKe HuangYou Regular, Google Fonts v16
+Copyright 2018 The ZCOOL QingKe HuangYou Project Authors (https://www.github.com/googlefonts/zcool-qingke-huangyou)
+https://github.com/google/fonts/tree/main/ofl/zcoolqingkehuangyou
+
+Playful — ZCOOL KuaiLe Regular, Google Fonts v22
+Copyright 2018 The ZCOOL KuaiLe Project Authors (https://github.com/googlefonts/zcool-kuaile)
+https://github.com/google/fonts/tree/main/ofl/zcoolkuaile
+
+The web font copyright notices above are from the WOFF2 name tables
+The corresponding repository copyright and license files are retained verbatim

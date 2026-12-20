@@ -1,0 +1,34 @@
+.page[class*="supp-"] .inside{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:6vw}
+.sp-text h2{font-size:clamp(22px,2.2vw,42px);letter-spacing:0}
+.sp-text strong{display:block;font:700 clamp(48px,7vw,122px)/1.15 "Grotesk",var(--head);letter-spacing:-.065em;color:var(--red);overflow-wrap:anywhere;margin-block:.16em}
+.sp-text p{font-size:clamp(14px,1.2vw,21px);font-variant-numeric:tabular-nums}
+.sp-bars{display:flex;gap:clamp(3px,.65vw,14px)}
+.sp-col{display:grid;grid-template-rows:clamp(130px,16vw,300px) auto;flex:1 1 0;min-width:0;gap:12px;text-align:center}
+.sp-col b{border-top:1px solid var(--line);padding-top:10px;line-height:1.25;font-size:clamp(12px,1vw,20px);font-weight:500}
+.sp-col i{display:block;height:var(--sp-h);align-self:end;background:var(--ink);opacity:.55;transform-origin:bottom}
+.sp-col .sp-high,.sp-col:hover i{opacity:1;background:var(--red)}
+.sp-ring{justify-self:center;aspect-ratio:1;width:min(100%,22vw,350px);border-radius:50%;background:conic-gradient(var(--red) var(--sp-h),var(--wash) 0);mask:radial-gradient(circle,transparent 44%,#000 45%)}
+.sp-ticks{display:grid;grid-template-columns:repeat(var(--sp-width),1fr);gap:clamp(2px,.27vw,7px);height:clamp(120px,12vw,220px)}
+.sp-ticks i{background:color-mix(in srgb,var(--red) var(--sp-h),var(--wash));transform-origin:bottom}
+@supports(animation-timeline:view()){
+ @media screen and (prefers-reduced-motion:no-preference){
+  html.ready:not(.still,[data-motion=calm],[data-motion=still]) :is(.sp-col,.sp-ticks) i{animation:sp-rise linear both;animation-timeline:view();animation-range:entry 0% cover 18%}
+ }
+}
+@keyframes sp-rise{from{opacity:.15;transform:scaleY(.18)}to{transform:scaleY(1)}}
+@media screen and (max-width:800px){
+ .page[class*="supp-"] .inside{grid-template-columns:minmax(0,1fr);padding-inline:6vw;gap:30px}
+ .sp-text strong{font-size:clamp(44px,14vw,90px)}
+ .sp-ring{width:min(55vw,220px)}
+}
+@media print{.sp-ring,.sp-col i,.sp-ticks i{print-color-adjust:exact}.sp-text strong{font-size:40px}}
+
+.sp-clock{position:relative;aspect-ratio:1;width:min(70vw,100%,410px);justify-self:center;display:grid;place-items:center}
+.sp-clock i{position:absolute;top:0;left:48.85%;width:2.3%;height:50%;transform-origin:50% 100%;transform:rotate(var(--angle))}
+.sp-clock i:after{content:"";position:absolute;inset:auto 0 42%;height:calc(4% + var(--amp)*54%);border-radius:40px;background:color-mix(in srgb,var(--red) calc(100% * var(--amp)),var(--wash));transform-origin:center bottom}
+.sp-clock b{font:600 clamp(18px,2vw,28px) 'Grotesk',var(--sans);letter-spacing:-.03em}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){
+  html:not(.still) .sp-clock i:after{animation:sp-rise linear both;animation-timeline:view();animation-range:entry 0% cover 21%}
+ }
+}

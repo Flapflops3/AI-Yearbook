@@ -1,0 +1,87 @@
+/* The offline edition inherits the palette, type and reduced motion modes. */
+.ly-feature h2{font:400 clamp(24px,2.55vw,46px)/1.28 var(--head);letter-spacing:0}
+.ly-feature strong{display:block;color:var(--red);font:700 clamp(46px,6.7vw,120px)/1.1 Grotesk,var(--head);margin:.16em 0;overflow-wrap:anywhere;letter-spacing:-.045em}
+.ly-caption,.ly-feature p,.ly-depth{font-size:clamp(14px,1.3vw,21px);color:var(--muted)}
+.ly-split .inside{gap:6vw}
+.ly-clock,.ly-depth,.ly-print{position:relative;width:min(85%,420px);aspect-ratio:1;display:grid;place-items:center;justify-self:center;isolation:isolate}
+.ly-clock i{position:absolute;width:4%;height:49%;top:1%;left:48%;transform-origin:50% 100%;transform:rotate(var(--angle))}
+.ly-clock i:after{content:"";position:absolute;inset:auto 0 42%;height:calc(7% + var(--val)*50%);border-radius:100vw;background:color-mix(in srgb,var(--red) calc(13% + 87% * var(--val)),var(--wash));transform-origin:center bottom}
+.ly-clock b{position:absolute;font:500 clamp(11px,1.25vw,21px) Grotesk;color:var(--muted)}
+.ly-clock b:nth-of-type(1){bottom:102%}.ly-clock b:nth-of-type(2){left:102%}.ly-clock b:nth-of-type(3){top:102%}.ly-clock b:nth-of-type(4){right:102%}
+.ly-clock span{font:700 clamp(17px,1.96vw,30px) Grotesk,var(--sans);letter-spacing:-.04em}
+.ly-depth{border-radius:100%;background:conic-gradient(var(--red) var(--dial),var(--wash) 0);text-align:center}
+.ly-depth:before{content:"";position:absolute;inset:13%;background:var(--paper);border-radius:100%;z-index:-1}
+.ly-depth b{display:block;color:var(--ink);font:700 clamp(42px,6.8vw,96px)/1.22 Grotesk;letter-spacing:-.05em}
+.ly-hist,.ly-months{display:grid;gap:clamp(10px,1.8vw,36px);font:600 clamp(13px,1.3vw,20px) Grotesk,var(--sans)}
+.ly-hist>div{display:grid;align-items:center;gap:3%;grid-template-columns:5.5em 1fr 4em}
+.ly-hist b{text-align:right}.ly-hist i,.ly-hist em{display:block;background:var(--wash);border-radius:1em;height:clamp(12px,1.6vw,26px)}
+.ly-hist em{width:calc(100% * var(--fraction));background:var(--red);transform-origin:left}
+.ly-month{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+.ly-month b{text-align:right}.ly-month h3{font:600 clamp(16px,1.6vw,30px) Grotesk,var(--head)}
+.ly-month>div{grid-column:1/-1;display:flex;gap:clamp(2px,.38vw,10px)}
+.ly-month i{flex:1;height:clamp(36px,5vw,95px);border-radius:1em;background:color-mix(in srgb,var(--red) calc(100% * var(--fill)),var(--wash))}
+.loc-cal .cal .l4,.loc-cal .cal .l3{background:var(--red)}.loc-cal .cal i{border-radius:4px}
+.ly-print{width:min(100%,540px)}
+.ly-print i{position:absolute;bottom:65%;left:49.1%;height:var(--h);width:1.8%;border-radius:1.6em;transform-origin:center calc(100% + var(--r,0px));background:color-mix(in srgb,var(--red) var(--ink),var(--wash));transform:rotate(calc(var(--i) * 7.5deg))}
+.ly-print{container-type:inline-size}.ly-print i{--r:15cqw}
+.ly-print b{position:absolute;inset:39%;background:repeating-conic-gradient(from var(--seed),var(--red) 0 10deg,transparent 10deg 20deg);border-radius:50%;mask:radial-gradient(transparent 30%,#000 31%)}
+@media(max-width:800px){
+ .ly-split .inside{grid-template-columns:minmax(0,1fr);padding-inline:6vw;gap:36px}
+ .ly-feature strong{font-size:clamp(46px,13.7vw,88px)}
+ .ly-clock,.ly-depth,.ly-print{width:min(67vw,310px)}
+ .ly-clock{margin:20px 0}
+ .ly-hist>div{grid-template-columns:5em 1fr 4em}
+ .ly-split.ly-change .ly-feature strong{font-size:clamp(36px,11vw,75px)}
+}
+@keyframes ly-pan{from{scale:.04 1}to{scale:1}}
+@keyframes ly-grow{from{scale:1 .05}to{scale:1}}
+@keyframes ly-turn{from{rotate:-55deg}to{rotate:35deg}}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){
+  html:not(.still) .ly-clock i:after,html:not(.still) .ly-month i{animation:ly-grow linear both;animation-timeline:view();animation-range:entry 0% cover 21%}
+  html:not(.still) .ly-hist em{animation:ly-pan linear both;animation-timeline:view();animation-range:entry 0% cover 21%}
+  html:not(.still) .ly-print b{animation:ly-turn linear both;animation-timeline:view();animation-range:entry 0% exit 90%}
+ }
+}
+/* Only an explicitly selected reference can supply these custom properties */
+html[data-studio][data-theme=orbit].ref-art{--red:var(--ref-ink)}
+.ref-art .press.p0{background:var(--ref-photo) var(--ref-x) var(--ref-y)/cover no-repeat;color:#fff}
+.ref-art .press.p0:before{content:"";position:absolute;inset:0;background:linear-gradient(to top,#08090ad9,transparent 45%,transparent 65%,#08090a9c)}
+.ref-art.ref-right .press.p0{align-items:flex-end;text-align:right}
+.ref-art .press.p0 small{position:relative}
+.ref-art .press.p0 em{display:none}
+.ref-art .press.p1{background:color-mix(in srgb,var(--ref-ink) 58%,white);color:#141419}
+.ref-art .press.p2{background:var(--ref-shade);color:#fff}
+.ref-art .ly-print b{mask:none;background:var(--ref-photo) var(--ref-x) var(--ref-y)/cover;animation:none!important}
+/* Opted-in visual language. All selectors come from a fixed vocabulary */
+.art-grid .press{--rule:clamp(3px,.5vw,9px);--panel-x:37%;--panel-y:48%}
+.art-grid .press.p1{--panel-x:69%;--panel-y:28%}
+.art-grid .press.p2{--panel-x:64%;--panel-y:54%}
+.art-grid:not(.ref-art) .press{background:linear-gradient(90deg,#fff9eb var(--panel-x),var(--red) 0) 0 0/100% var(--panel-y) no-repeat,var(--red);color:#101112}
+.art-grid:not(.ref-art) .press.p1{background:linear-gradient(90deg,#fa9865 var(--panel-x),#fff5d8 0) top/100% var(--panel-y) no-repeat,#fa9865}
+.art-grid:not(.ref-art) .press.p2{background:linear-gradient(90deg,#a599fe var(--panel-x),#111219 0) top/100% var(--panel-y) no-repeat,#a599fe}
+.art-grid .press em{width:52%;top:-21%;right:-8%;clip-path:inset(0 0 0 0)}
+.art-grid .press em i{height:45%;width:3.7%}
+.art-grid .press small,.art-grid .press b{position:relative;z-index:3}
+.art-grid .press:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent var(--panel-x),#111219 var(--panel-x) calc(var(--panel-x) + var(--rule)),transparent 0) top/100% var(--panel-y) no-repeat,linear-gradient(transparent var(--panel-y),#111219 var(--panel-y) calc(var(--panel-y) + var(--rule)),transparent 0)}
+.art-grid.ref-art.ref-right .press.p0{--panel-x:63%}
+.art-grid.ref-art .press.p0{--rule:clamp(3px,.36vw,7px)}
+.art-grid .ly-month i,.art-grid .ly-hist i,.art-grid .ly-hist em{border-radius:1px}
+.art-type .press b{font-size:calc(var(--cardw)*.126);max-width:100%;line-height:1;letter-spacing:-.035em}
+.art-type .ly-feature strong{font-size:clamp(48px,7.7vw,146px);letter-spacing:-.05em}
+.art-type .ly-feature h2{font-size:clamp(24px,3.1vw,56px);font-family:var(--head)}
+.art-pencil .print .exhibit,.art-pencil .ly-depth{outline:1.5px solid var(--ink);outline-offset:3px}
+.art-pencil .press b{text-shadow:1.5px -.8px 0 color-mix(in srgb,currentColor 48%,transparent),-1px .4px 0 color-mix(in srgb,currentColor 28%,transparent)}
+.art-pencil .iris b,.art-pencil .ly-print i{box-shadow:1px 0 0 var(--ink),3px 1px 0 color-mix(in srgb,var(--ink) 47%,transparent);border-radius:47% 16% 54% 21%}
+.art-pencil .press small{font-weight:600}
+:is(.art-pencil,.art-grain,.art-dots) .exhibit:after{z-index:4;pointer-events:none;--stroke:none;--grain:none;--dot:none;background-image:var(--stroke),var(--grain),var(--dot);background-size:auto,122px 122px,6px 6px;opacity:.68}
+.art-pencil .exhibit:after{--stroke:repeating-linear-gradient(123deg,#17131140 0 .75px,transparent 1px 4px,#16141220 4.3px 4.7px,transparent 5px 9px)}
+.art-grain .exhibit:after{--grain:var(--art-grain)}
+.art-dots .exhibit:after{--dot:radial-gradient(#15171877 1px,transparent 1.5px)}
+.art-grain .mast:after{position:absolute;content:"";inset:0;background:var(--art-grain);opacity:.12;mask:linear-gradient(transparent,#000,transparent);pointer-events:none}
+.art-space .press em{width:36%;right:0;top:-18%}
+.art-space .ly-feature p{margin-top:2em}
+.art-space .ly-feature h2{max-width:14em}
+.art-space .ly-split .inside{gap:9vw}
+.art-space .press{padding:9%}
+@media(max-width:800px){.art-type .ly-feature strong{font-size:clamp(40px,13vw,85px)}}

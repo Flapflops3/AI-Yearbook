@@ -1,0 +1,29 @@
+.takeaways{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.final-tools .takeaways button{font-size:clamp(14px,1.1vw,18px);padding-inline:1em}
+.takeaways #share,.takeaways #poster{background:var(--wash);color:var(--ink)}
+.takeaways #share:hover,.takeaways #poster:hover{background:var(--ink);color:var(--paper)}
+.extra.audit{margin:0 auto 4vh;width:100%}
+html[data-studio] .extra:is(.audit,.echo)>.inside{display:block}
+#artview{margin:auto;padding:0;border:none;background:none;max-width:96vw;max-height:98svh;color:white;overflow:visible}
+#artview::backdrop{background:#07090bef;backdrop-filter:blur(18px)}
+#artview[open]{display:flex;align-items:center;flex-direction:column;gap:16px}
+#artview canvas{height:auto;width:min(57svh,92vw);display:block;box-shadow:0 14px 60px #0004;max-height:80svh}
+#artview div{display:flex;gap:10px;align-items:center}
+#artview button{font:500 15px var(--sans);height:44px;padding:0 22px;border-radius:30px;background:#ffffff17}
+#artview button:first-child{background:#dfff4c;color:#151611}
+#artview button:hover{box-shadow:0 0 0 2px #ffffff88}
+html:has(#artview[open]){overflow:hidden}
+@media(max-width:1010px){.final-tools{flex-direction:column;align-items:flex-start;gap:24px}}
+@media(max-width:510px){.final-tools .takeaways{gap:6px}.final-tools .takeaways button{padding:0 .75em;font-size:13px}}
+@media(max-width:370px){.final-tools .takeaways button{font-size:12px;padding:0 .62em}}
+/* Content-led alternatives to the original album, all retain its touch gestures. */
+html[data-kind=code] .studio .iris b{border-radius:0!important}
+html[data-kind=code] .mast:before{content:"";position:absolute;z-index:-1;inset:-50% -10% -190%;background:radial-gradient(circle at center,currentColor .8px,transparent .96px) 0 0/17px 17px;mask:radial-gradient(ellipse at center,#000 0%,transparent 68%);opacity:.18;pointer-events:none}
+html[data-kind=code] .studio .year{font-variant-numeric:tabular-nums}
+html[data-kind=paper] .studio .year{font-family:'Year','Grotesk',var(--sans);font-weight:500;letter-spacing:-.065em;font-style:italic}
+html[data-kind=paper] .studio .print{box-shadow:0 20px 42px #27241d29,0 4px 8px #0001}
+html[data-kind=paper] .studio .exhibit{border:5px solid var(--ink)}
+html[data-kind=play] .studio .year span:first-child{rotate:-4deg}
+html[data-kind=play] .studio .year span:last-child{rotate:4deg}
+html[data-kind=play] .studio .iris{scale:.88}
+@media print{#artview{display:none!important}}

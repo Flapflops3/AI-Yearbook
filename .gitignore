@@ -1,0 +1,12 @@
+dist/
+__pycache__/
+*.pyc
+.venv/
+.env*
+node_modules/
+*.jsonl
+*.sqlite*
+*.mp4
+*.exe
+*.csv
+.DS_Store
