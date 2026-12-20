@@ -41,7 +41,7 @@ def _echoes(trails):
     return {"short": short, "long": [], "restricted": True} if short else None
 
 
-def analyze(paths, year, offset, *, phrases=False, personalize=False, art_preferences=False):
+def analyze(paths, year, offset, *, phrases=False, personalize=False):
     """Read named uploads only. Hours and weekdays include attachment-only messages.
 
     Length buckets count only nonempty text after discarding whitespace, in
@@ -51,7 +51,7 @@ def analyze(paths, year, offset, *, phrases=False, personalize=False, art_prefer
         raise ValueError("请提供四位数字年份")
     if not isinstance(offset, str) or not re.fullmatch(r"[+-](?:[01][0-9]|2[0-3]):[0-5][0-9]", offset):
         raise ValueError("请提供 UTC 偏移，如 +08:00 或 -05:00")
-    if type(phrases) is not bool or type(personalize) is not bool or type(art_preferences) is not bool:
+    if type(phrases) is not bool or type(personalize) is not bool:
         raise ValueError("短句统计需要明确的布尔值")
     if not isinstance(paths, (list, tuple)) or not paths:
         raise ValueError("请提供对话 JSON 文件或导出 ZIP 的路径列表")
@@ -71,9 +71,6 @@ def analyze(paths, year, offset, *, phrases=False, personalize=False, art_prefer
         if not found:
             raise ValueError("没有可用的用户消息日期，请确认数据文件")
         year=max(found)
-    if art_preferences:
-        from art_preferences import ArtPreferences
-        art=ArtPreferences(authorized=True)
     if personalize:
         from identity import Topics
         profile=Topics()
@@ -82,7 +79,6 @@ def analyze(paths, year, offset, *, phrases=False, personalize=False, art_prefer
     trails = defaultdict(list)
 
     def count(cid, moment, text):
-        if art_preferences:art.add(cid,moment,text)
         if personalize:
             profile.add(cid,moment,text)
         size[cid] += 1
@@ -110,7 +106,6 @@ def analyze(paths, year, offset, *, phrases=False, personalize=False, art_prefer
         web=dict(hours=hours, weekdays=weekdays, lengths=lengths,
                  followups=sum(n > 1 for n in size.values()), longest=max(size.values())),
     )
-    if art_preferences and art.resolve():result["art_direction"]=art.resolve()
     if personalize:
         profile.describe(result)
     if phrases:

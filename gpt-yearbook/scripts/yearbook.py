@@ -25,7 +25,7 @@ from identity import identity, metrics as poster_stats, TRACKS
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 NAMES = ("orbit", "tide", "pulse")
-from style_profile import active as resolve_style, legible
+from style_profile import legible
 
 def zone(s):
     if not re.fullmatch(r"[+-](?:[01]\d|2[0-3]):[0-5]\d", s):
@@ -66,34 +66,8 @@ def ranking(raw):
     return sorted(rows, key=lambda pair: (-pair[1], pair[0]))
 
 
-def apply_preferences(d, pref, theme):
-    """Only apply an unambiguous supported winner from a reviewed preference file."""
-    if d["year"] != pref["year"] or (d.get("offset") and pref.get("offset") != d["offset"]):
-        raise ValueError("偏好记录与报告的年份或时区不一致")
-    mappings = {
-        "fonts": ("lettering", {"站酷庆科黄油体":"geometric","站酷快乐体":"playful","资源圆体":"plain"}),
-        "buttons": ("button", {"圆形按钮":"round","描边按钮":"glass","玻璃按钮":"glass","直角按钮":"square","实心按钮":"solid","胶囊按钮":"glass","圆角按钮":"glass"}),
-        "layouts": ("layout", {"杂志风":"editorial","居中排版":"center","左文右图":"editorial","单栏":"center","极简":"center"}),
-        "motion": ("motion", {"渐显":"calm","淡入淡出":"calm","粒子动效":"auto"}),
-    }
-    for group,(key,options) in mappings.items():
-        counts = pref.get(group,{})
-        if not counts or (key=="theme" and theme!="auto") or d.get(key,"auto")!="auto":
-            continue
-        best = max(integer(v) for v in counts.values())
-        top = [k for k,v in counts.items() if v==best]
-        if not best or len(top)!=1 or top[0] not in options:
-            print(f"{group} 未自动映射，按使用场景复核后手动指定或使用保底样式")
-            continue
-        if key=="theme":
-            theme=options[top[0]]
-        else:
-            d[key]=options[top[0]]
-    return theme
-
-
 def render(d, theme="auto", *, custom="", cover_image=None, palette=None, tokens=None, gallery=None):
-    d=resolve_style(d,gallery)
+    d=dict(d)
     year = integer(d["year"], 9999)
     if year < 1000:
         raise ValueError("请输入四位年份")
@@ -137,9 +111,6 @@ def render(d, theme="auto", *, custom="", cover_image=None, palette=None, tokens
         raise ValueError("点名该技能的会话数超过总会话数")
     if theme == "auto":
         theme=d.get("theme","auto")
-    hints=d.get("style_hints", [])
-    if not isinstance(hints,list) or not all(isinstance(h,str) for h in hints):
-        raise ValueError("style_hints 应为已核实的视觉特征数组")
     if theme == "auto":
         theme="orbit"
     if theme not in NAMES:
@@ -343,11 +314,6 @@ def render(d, theme="auto", *, custom="", cover_image=None, palette=None, tokens
     html = (ASSETS / "book.html").read_text(encoding="utf-8")
     if studio:
         html = html.replace('<html lang=', '<html data-studio="true" lang=')
-    attrs=extra_css=extra_js=""
-    if gallery or d.get("art_direction"):
-        from art_direction import direction
-        attrs,extra_css,extra_js=direction(d,gallery or [],ASSETS)
-        html=html.replace("<html ","<html"+attrs+" ",1)
     shell = Template(html)
     studio_css = (ASSETS / "studio.css").read_text(encoding="utf8") if studio or tokens else ""
     if d.get('portable'):
@@ -368,10 +334,10 @@ def render(d, theme="auto", *, custom="", cover_image=None, palette=None, tokens
                             kind=kind,track=track,stats=poster_values,pulse=pulse,
                             brand=text(d.get('brand','GPT'),6),
                             pages="\n".join(pages), art=score, photo=photo,
-                            style=font_css(fontset+dynamic+shell.template+"原版再看一次重试另存下载本次浏览可重新选择未录制屏幕环境请只选择所在的标签页当前浏览器无法录制请用桌面版或新版已取消导出成功生成导出失败权限后重试"+"退出全屏动效开启动效关闭回到开头保存成功停止录制请选择当前标签页已完成视频下载浏览此环境暂不支持录制使用桌面版取消失败请检查权限后再试需安装正在处理仅录年报窗口")+(ASSETS/"book.css").read_text(encoding="utf-8")+studio_css+extra_css+custom,
+                            style=font_css(fontset+dynamic+shell.template+"原版再看一次重试另存下载本次浏览可重新选择未录制屏幕环境请只选择所在的标签页当前浏览器无法录制请用桌面版或新版已取消导出成功生成导出失败权限后重试"+"退出全屏动效开启动效关闭回到开头保存成功停止录制请选择当前标签页已完成视频下载浏览此环境暂不支持录制使用桌面版取消失败请检查权限后再试需安装正在处理仅录年报窗口")+(ASSETS/"book.css").read_text(encoding="utf-8")+studio_css+custom,
                             music=base64.b64encode((ASSETS/(track+".ogg")).read_bytes()).decode("ascii"),
                             sound=(ASSETS/"music.js").read_text(encoding="utf8"),
-                            fx=history+interactive+"\n"+extra_js,
+                            fx=history+interactive,
                             js=(ASSETS/"motion.js").read_text(encoding="utf-8")), theme, len(pages)
 
 
@@ -397,7 +363,6 @@ def main():
             build.add_argument("--gallery", type=Path)
             build.add_argument("--root", action="append",default=[])
             build.add_argument("--allow-local", action="store_true", help="仅在使用者已授权指定作品范围后使用")
-            build.add_argument("--preferences", type=Path,help="仅传入已按用途检查、剔除否定与不适用项的候选统计")
         build.add_argument("--cover",type=Path)
         for role in ("title","body","year"):
             build.add_argument("--font-"+role,type=Path)
@@ -429,8 +394,6 @@ def main():
             if demo:
                 from showcase import showcase
                 d,tokens,gallery=showcase()
-                if args.command=="demo":
-                    d["style_hints"]=[]
             else:
                 d = obj(args.input)
             if not demo and args.input.resolve()==out.resolve():
@@ -459,9 +422,6 @@ def main():
                     raise ValueError("本地技能统计与报告的年份、时区需要一致")
                 d["local_skills"] = u["skills"]
                 d["warnings"] = d.get("warnings",[]) + u.get("warnings",[])
-            if not demo and args.preferences:
-                theme=d.get('theme','auto') if args.theme=="auto" else args.theme
-                args.theme = apply_preferences(d, obj(args.preferences), theme)
             custom = ""
             for role in ("title","body","year"):
                 f = getattr(args,"font_"+role)

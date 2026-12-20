@@ -1,4 +1,6 @@
-# 在可运行代码的环境中制作
+# 取数和验证
+
+助手先阅读 [自由创作](art-direction.md)。各统计脚本输出都可独立使用。下文涉及现成样式、渲染选项和对应检查脚本的内容仅供保底与兼容旧作品，不限制原创页面
 
 使用 Python 3.10 或更新版本。命令从此 Skill 的目录执行，实际运行将输入与输出替换为工作区的绝对路径。Windows 如 python 是商店占位符，查找可用的 Python 或 uv python find。文本版只依赖标准库，处理本地媒体还需要带 libwebp 和 libx264 编码器的 FFmpeg。敏感中间文件放工作目录，不放成品目录
 
@@ -88,8 +90,6 @@ python scripts/preferences.py "export.zip" --year 2026 --offset=+08:00 --out "wo
 | title、intro | 最多 15、45 字。标题是适合本年内容的艺术字短句，导语用具象经历 |
 | stories | 最多 6 条，每条 date 12 字、title 16 字、body 85 字、tag 16 字。标题和正文必填 |
 | closing、note、credit | 最多 24、72、100 字。有作品时只需注明实际素材作者与来源，不添加独立尾声 |
-| art_direction、style_history | 使用已审阅的独立作品观察，详见 [常用美术风格](art-direction.md) |
-| layout、button、motion、lettering | 分别可选 center / editorial / poster，glass / solid / quiet / square / round，calm / still，geometric / playful / plain。均可省略或填 auto |
 | palette | 来自本人明确指令或作品的四个 #RRGGBB 值，依次是背景、前景、强调和辅助 |
 
 ```sh
@@ -97,7 +97,6 @@ python scripts/yearbook.py render "work/report.json" --theme auto --out "outputs
 python scripts/yearbook.py demo --theme orbit --out "work/示例.html"
 ```
 
-- 选用 `--preferences "work/checked.json"` 传入按前述规则校对过的 prefs.json 副本。字体分区只保留适合本次标题的候选，去掉禁用项和无关用途。能识别的唯一最高频项会应用到标题、按钮、布局和动效，当前显式指定的参数优先。并列时由 GPT 核实最近的明确选择后直接指定。其他字体用下述文件参数
 - 用 --usage "work/usage.json" 合并独立的技能统计。--theme 保留兼容旧版调用，日常不要求使用者选择配色
 - `--cover "图片路径"` 可直接嵌入 JPG、PNG 或 WebP，源图应已获许可且适合分享。注意照片可能带有位置等元数据。若需要改变视觉重心或重新设计交互，复制模板后调整布局与效果
 - 可用 `--font-title`、`--font-body`、`--font-year` 分别指定允许嵌入的常规 TTF、OTF、WOFF、WOFF2 文件。字体文件来自核实过的来源，必要的授权说明随成品提供。命令行不自动联网下载字体
@@ -107,10 +106,7 @@ python scripts/yearbook.py demo --theme orbit --out "work/示例.html"
 
 用户当次明确设计指令优先，历史依据只用于缺省项。不得根据聊天话题、工具频率或文字长度选择艺术风格。外部字体按用途独立指定
 
-- 纸本、手记、杂志等线索适合左侧标题和右侧年份，标题与正文按编辑版式分工
-- 插画、趣味和贴纸可触发活泼标题、圆按钮与海报构图。音乐、节拍和唱片可触发几何海报
-- 低动效或舒缓优先轻过渡。明确要求静止时设 motion 为 still。系统减少动态始终优先
-- 默认顺序和缺项处理见 SKILL.md。scripts/edition.py 负责风格映射、阅读顺序、补位和同主题内容合并。脚本只读传入的汇总。没有可靠数据的内容不能为了通过数量检查而复制或填充
+- 以上命令仅用于保底。scripts/edition.py 只处理章节编排与补位。核对覆盖范围，不为凑数增加虚构事实。支持减少动态，明确要求静止时尊重该要求
 - 获准展示的原句排在卷首之后，短句至多显示四个可切换选项，随后展示长句。只向 --echoes 传入核实过的可展示选项。验收时核对首屏滚动位置、选项切换和视频回放。最后一章须以作品索引或年度字图结束，只有一组换效果与导出动作
 
 ~~~sh
@@ -119,7 +115,7 @@ python scripts/yearbook.py showcase --require-ten --out work/print-style.html
 
 ~~~
 
-两条演示共享同一组虚构创作者数据。验证切换风格后仍是十区。真实生成时用 render，并在素材充分时追加 --require-ten，缺项会在写文件前给出提示。先检查本次已授权的计量、媒体、词频和复核汇总是否传入，仍不足时可去掉检查，按实际可用内容交付。不要把示例页面当作个人年报
+以上命令仅验证同一组虚构数据的保底能力。需要保底时用 render，并在素材充分时追加 --require-ten，缺项会在写文件前给出提示。先检查本次已授权的计量、媒体、词频和复核汇总是否传入，仍不足时可去掉检查，按实际可用内容交付。不要把示例页面当作个人年报
 
 高峰日按总用量降序，平手先取较早日期。少于 14 个有记录的日期时取一半且最多 7 天，少于 3 天时略去。项目足迹只用已确认项目日历，跨度包含首尾两天。核查点击台历和项目行、影片回放与返回位置，检查手机端日期、项目名与数字无遮挡
 

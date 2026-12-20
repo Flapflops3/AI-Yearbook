@@ -1,13 +1,9 @@
 """Compose a ten-part edition from the available facts, never padded with demo data."""
-import re
 from supplement import supplements
 
 # A topic, a tool or an art title alone never selects an appearance.
 def appearance(d):
-    hints=" ".join(d.get("style_hints",[]))
     styles = {k:d.get(k,"auto") for k in ("layout","button","motion","lettering")}
-    if styles["motion"]=="auto" and re.search(r"舒缓动效|轻动效|减少动态|calm",hints,re.I):
-        styles["motion"]="calm"
     return styles
 
 def compose(parts,tokens,d,year,source):

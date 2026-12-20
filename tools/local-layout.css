@@ -43,45 +43,6 @@
   html:not(.still) .ly-print b{animation:ly-turn linear both;animation-timeline:view();animation-range:entry 0% exit 90%}
  }
 }
-/* Only an explicitly selected reference can supply these custom properties */
-html[data-studio][data-theme=orbit].ref-art{--red:var(--ref-ink)}
-.ref-art .press.p0{background:var(--ref-photo) var(--ref-x) var(--ref-y)/cover no-repeat;color:#fff}
-.ref-art .press.p0:before{content:"";position:absolute;inset:0;background:linear-gradient(to top,#08090ad9,transparent 45%,transparent 65%,#08090a9c)}
-.ref-art.ref-right .press.p0{align-items:flex-end;text-align:right}
-.ref-art .press.p0 small{position:relative}
-.ref-art .press.p0 em{display:none}
-.ref-art .press.p1{background:color-mix(in srgb,var(--ref-ink) 58%,white);color:#141419}
-.ref-art .press.p2{background:var(--ref-shade);color:#fff}
-.ref-art .ly-print b{mask:none;background:var(--ref-photo) var(--ref-x) var(--ref-y)/cover;animation:none!important}
-/* Opted-in visual language. All selectors come from a fixed vocabulary */
-.art-grid .press{--rule:clamp(3px,.5vw,9px);--panel-x:37%;--panel-y:48%}
-.art-grid .press.p1{--panel-x:69%;--panel-y:28%}
-.art-grid .press.p2{--panel-x:64%;--panel-y:54%}
-.art-grid:not(.ref-art) .press{background:linear-gradient(90deg,#fff9eb var(--panel-x),var(--red) 0) 0 0/100% var(--panel-y) no-repeat,var(--red);color:#101112}
-.art-grid:not(.ref-art) .press.p1{background:linear-gradient(90deg,#fa9865 var(--panel-x),#fff5d8 0) top/100% var(--panel-y) no-repeat,#fa9865}
-.art-grid:not(.ref-art) .press.p2{background:linear-gradient(90deg,#a599fe var(--panel-x),#111219 0) top/100% var(--panel-y) no-repeat,#a599fe}
-.art-grid .press em{width:52%;top:-21%;right:-8%;clip-path:inset(0 0 0 0)}
-.art-grid .press em i{height:45%;width:3.7%}
-.art-grid .press small,.art-grid .press b{position:relative;z-index:3}
-.art-grid .press:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent var(--panel-x),#111219 var(--panel-x) calc(var(--panel-x) + var(--rule)),transparent 0) top/100% var(--panel-y) no-repeat,linear-gradient(transparent var(--panel-y),#111219 var(--panel-y) calc(var(--panel-y) + var(--rule)),transparent 0)}
-.art-grid.ref-art.ref-right .press.p0{--panel-x:63%}
-.art-grid.ref-art .press.p0{--rule:clamp(3px,.36vw,7px)}
-.art-grid .ly-month i,.art-grid .ly-hist i,.art-grid .ly-hist em{border-radius:1px}
-.art-type .press b{font-size:calc(var(--cardw)*.126);max-width:100%;line-height:1;letter-spacing:-.035em}
-.art-type .ly-feature strong{font-size:clamp(48px,7.7vw,146px);letter-spacing:-.05em}
-.art-type .ly-feature h2{font-size:clamp(24px,3.1vw,56px);font-family:var(--head)}
-.art-pencil .print .exhibit,.art-pencil .ly-depth{outline:1.5px solid var(--ink);outline-offset:3px}
-.art-pencil .press b{text-shadow:1.5px -.8px 0 color-mix(in srgb,currentColor 48%,transparent),-1px .4px 0 color-mix(in srgb,currentColor 28%,transparent)}
-.art-pencil .iris b,.art-pencil .ly-print i{box-shadow:1px 0 0 var(--ink),3px 1px 0 color-mix(in srgb,var(--ink) 47%,transparent);border-radius:47% 16% 54% 21%}
-.art-pencil .press small{font-weight:600}
-:is(.art-pencil,.art-grain,.art-dots) .exhibit:after{z-index:4;pointer-events:none;--stroke:none;--grain:none;--dot:none;background-image:var(--stroke),var(--grain),var(--dot);background-size:auto,122px 122px,6px 6px;opacity:.68}
-.art-pencil .exhibit:after{--stroke:repeating-linear-gradient(123deg,#17131140 0 .75px,transparent 1px 4px,#16141220 4.3px 4.7px,transparent 5px 9px)}
-.art-grain .exhibit:after{--grain:var(--art-grain)}
-.art-dots .exhibit:after{--dot:radial-gradient(#15171877 1px,transparent 1.5px)}
-.art-grain .mast:after{position:absolute;content:"";inset:0;background:var(--art-grain);opacity:.12;mask:linear-gradient(transparent,#000,transparent);pointer-events:none}
-.art-space .press em{width:36%;right:0;top:-18%}
-.art-space .ly-feature p{margin-top:2em}
-.art-space .ly-feature h2{max-width:14em}
-.art-space .ly-split .inside{gap:9vw}
-.art-space .press{padding:9%}
-@media(max-width:800px){.art-type .ly-feature strong{font-size:clamp(40px,13vw,85px)}}
+/* Show only the full, selected work, preserving its proportions */
+.has-cover .press.p0{background:#171819 var(--cover-image) center/contain no-repeat}
+.has-cover .press.p0>*{display:none}

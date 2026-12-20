@@ -20,14 +20,6 @@ def supplied(path):
     return path
 
 
-def design(path):
-    approved=json.loads(supplied(path).read_text(encoding="utf-8-sig"))
-    allowed={"title","intro","track","lettering","layout","button","motion","palette","focus","style_history","art_direction","style_hints","discoveries"}
-    if not isinstance(approved,dict) or set(approved)-allowed:
-        raise ValueError("设计文件只接受已核实的美术指令与标题，统计来自实际数据")
-    return approved
-
-
 def source_type(path):
     import dsh_import
     if dsh_import.recognizes(path):
@@ -42,7 +34,7 @@ def source_type(path):
     return "agent"
 
 
-def stats(paths, kind, year, offset, phrases, personalize=False, art_preferences=False):
+def stats(paths, kind, year, offset, phrases, personalize=False):
     if kind == "auto":
         kinds={source_type(p) for p in paths}
         if len(kinds)!=1:
@@ -57,7 +49,7 @@ def stats(paths, kind, year, offset, phrases, personalize=False, art_preferences
             temp_path=Path(temp)/"conversations.json"
             convert(paths, temp_path)
             paths=[temp_path]
-        d=analyze(paths,"auto" if year is None else year,offset,phrases=phrases,personalize=personalize,art_preferences=art_preferences)
+        d=analyze(paths,"auto" if year is None else year,offset,phrases=phrases,personalize=personalize)
     platform={"chatgpt":"ChatGPT","dsh":"DeepSeek Harness","agent":"AI 助手"}[kind]
     d["source"]=platform+" · 所给对话记录"
     d["brand"]={"chatgpt":"GPT","dsh":"DSH","agent":"AI"}[kind]
@@ -90,11 +82,8 @@ def pictures(images,year):
             buf=io.BytesIO()
             clean.save(buf,format="JPEG",quality=88,optimize=True)
             poster=base64.b64encode(buf.getvalue()).decode("ascii")
-            sample=clean.resize((72,72)).quantize(colors=5)
-            table=sample.getpalette()
-            colors=["#"+bytes(table[k*3:k*3+3]).hex() for _,k in sorted(sample.getcolors(),reverse=True)]
         cards.append(dict(title=name,kindlabel="作品",date=f"{year}",caption=name,
-                          colors=colors, pixels=clean.size,
+                          pixels=clean.size,
                           poster="data:image/jpeg;base64,"+poster, video=""))
     return cards
 
@@ -105,20 +94,29 @@ def generate(args):
     year=args.year or now.year
     facts={"year":year, "offset":args.offset, "source":"本次选定的作品", "title":"我和 AI 的这一年", "brand":"AI"}
     if args.files:
-        facts=stats([supplied(p) for p in args.files],args.format,args.year,args.offset,args.phrases,args.personalize,args.art_preferences)
+        facts=stats([supplied(p) for p in args.files],args.format,args.year,args.offset,args.phrases,args.personalize)
         year=facts['year']
-    if args.design:
-        choices=design(args.design)
-        if "art_direction" in choices:
-            if not isinstance(choices["art_direction"],dict):raise ValueError("请核对美术指令格式")
-            choices["art_direction"]={**facts.get("art_direction",{}),**choices["art_direction"]}
-        facts.update(choices)
     if not args.files and not args.image:
         raise ValueError("请指定对话导出或允许展示的作品，使用 Codex 时先读 START.md")
+    if args.facts_out:
+        if args.image or args.out is not None:
+            raise ValueError("统计导出与嵌图、网页输出分开进行")
+        target=args.facts_out
+        if target.suffix.lower()!='.json' or target.is_symlink():
+            raise ValueError("请选择新的 JSON 文件")
+        # Hand the author facts without preset prose, presentation choices or attachments.
+        fields=('year','offset','source','messages','conversations','days','monthly','daily','hours',
+                'web','weekdays','lengths','skills','echoes','discoveries','warnings','longest','followups','peak','sizes')
+        evidence={k:facts[k] for k in fields if k in facts}
+        target.parent.mkdir(parents=True,exist_ok=True)
+        with target.open("x",encoding="utf8") as target_file:
+            json.dump(evidence,target_file,ensure_ascii=False,indent=2,allow_nan=False)
+        print(f"{target.name} · {year} · 仅供本次创作的本地统计")
+        return
     gallery=pictures(args.image,year)
     facts['portable']=True
     result,theme,pages=render(facts,gallery=gallery)
-    out=args.out
+    out=args.out or Path("Yearbook.html")
     if out.suffix.lower()!=".html" or out.is_symlink():
         raise ValueError("输出请指定新的 .html 文件")
     if pages!=10 or not all(key in result for key in ('id="music"','id="savefilm"','id="remix"')):
@@ -126,7 +124,7 @@ def generate(args):
     out.parent.mkdir(parents=True,exist_ok=True)
     with out.open("x",encoding="utf-8",newline="\n") as f:
         f.write(result)
-    print(f"{out.name} · {year} · UTC{args.offset} · {pages} 个阅读区 · {theme}")
+    print(f"{out.name} · {year} · UTC{args.offset} · {pages} 个阅读区 · 保底版")
     if args.files:
         print(f"所给记录中有 {facts['conversations']} 段对话，{facts['messages']} 条用户消息，{facts['days']} 个活跃日")
         for warning in facts.get("warnings",[]):print(warning)
@@ -138,12 +136,11 @@ def main():
     parser.add_argument("--format",choices=("auto","chatgpt","dsh","agent"),default="auto")
     parser.add_argument("--year",type=int)
     parser.add_argument("--offset",default="+08:00")
-    parser.add_argument("--design",type=Path,help="使用已审阅的风格依据和构图指令 JSON")
     parser.add_argument("--image",nargs=2,action="append",metavar=("标题","图片"))
     parser.add_argument("--phrases",action="store_true",help="经同意仅统计白名单中的常用短句")
-    parser.add_argument("--art-preferences",action="store_true",help="经单独授权，从用户的具体视觉要求提取排版、纹理和运动，仅在本机处理")
     parser.add_argument("--personalize",action="store_true",help="获准后识别常见主题与变化，不输出原文")
-    parser.add_argument("--out",type=Path,default=Path("Yearbook.html"))
+    parser.add_argument("--out",type=Path,help="需要现成保底页面时指定 HTML 文件")
+    parser.add_argument("--facts-out",type=Path,help="只输出统计 JSON，交给当前助手自行创作")
     args=parser.parse_args()
     try:
         generate(args)

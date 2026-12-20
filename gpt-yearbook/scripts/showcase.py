@@ -68,7 +68,6 @@ def showcase():
     report = dict(
         year=period["year"], offset=period["offset"], demo=True, source="演示数据 · 虚构的街角声音地图",
         title="听见一条街", intro="先听雨落在棚顶，再猜是哪一站",
-        style_hints=["浅色", "纸本", "手记"],
         local_skills={"street-atlas": 36, "sound-editing": 29, "field-recording": 21,
                       "map-lettering": 15, "street-sketch": 12, "print-layout": 8, "bell-loop": 4},
         rhythms=dict(**period, **stats),

@@ -2,7 +2,7 @@ import sys,unittest
 from pathlib import Path
 import re
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'gpt-yearbook/scripts'))
-from yearbook import render, apply_preferences
+from yearbook import render
 from peakdays import peakdays_html
 from showcase import showcase
 from edition import appearance
@@ -99,13 +99,10 @@ class Edition(unittest.TestCase):
     self.assertIn('data-layout="auto"',s[:200])
     d.update(style_history=[dict(id=str(i),approved=True,lettering='playful',layout='poster') for i in (1,2)])
     s,_,_=render(d,tokens=u)
-    self.assertIn('data-lettering="playful"',s[:200])
-    self.assertIn('data-layout="poster"',s[:200])
+    self.assertIn('data-lettering="auto"',s[:200])
+    self.assertIn('data-layout="auto"',s[:200])
     d.update(motion="still",button='quiet')
-    pref=dict(year=d['year'],offset=d['offset'],colors={'浅色':8},fonts={'资源圆体':7,'站酷快乐体':3},layouts={'极简':5},motion={'渐显':8},buttons={'圆形按钮':2})
-    th=apply_preferences(d,pref,'auto')
-    self.assertEqual(th,'auto')
-    self.assertEqual(appearance(d),dict(motion='still',button='quiet',layout='center',lettering='plain'))
+    self.assertEqual(appearance(d),dict(motion='still',button='quiet',layout='auto',lettering='auto'))
  def test_calendar(self):
     d,u,_=showcase()
     u['projects'][0]['name']='<script>alert()</script>'

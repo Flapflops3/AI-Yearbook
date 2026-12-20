@@ -29,10 +29,11 @@ button:hover,.file:hover,a:hover{background:#ffffff12}a.primary,button.primary{b
 #json{padding:26px;border:1px dashed #ffffff45;border-radius:20px;transition:border .16s,background .16s}
 #json p{margin-top:0}
 #json small{display:block;margin-top:14px;padding:0}
-#previewpref{margin-left:32px;line-height:1.5}
-#artused{display:block;line-height:1.6;color:var(--y);margin-bottom:3px}
+#result .downloads{display:flex;gap:12px;flex-wrap:wrap}
+#result .row small{line-height:1.7}
+@media(max-width:790px){#result .downloads{gap:9px;margin-top:8px}#result .downloads a{font-size:14px;padding:0 19px}}
 #permission{display:grid;gap:8px;margin-top:14px}#permission label{display:flex;align-items:center;gap:9px;color:#c4c5c6;font-size:13px;line-height:1.65;cursor:pointer}
-#quotes,#topics,#artprefs{width:17px;height:17px;flex-shrink:0;accent-color:var(--y)}
+#quotes,#topics{width:17px;height:17px;flex-shrink:0;accent-color:var(--y)}
 #choice{display:flex;flex-wrap:wrap;gap:5px;margin-top:15px}
 #choice:empty{display:none}
 #choice button{padding:3px 12px;min-height:36px;font-size:14px}
@@ -55,21 +56,21 @@ body.drag #json{background:#deff4a0c;border-color:var(--y)}
 <body><main><header><b>YEARBOOK</b><small>离线生成 · 文件留在浏览器里</small></header>
 <div class="wrap"><article><div class="mark" aria-hidden="true"><span id="century">20</span><i></i><span id="digit"></span></div>
 <h1>我和 AI 的这一年</h1><p>把 ChatGPT 对话做成有配乐的十页互动年报<br>可以保存海报，也可以录下整个浏览过程</p>
-<div class="codex"><b>用 Codex 制作</b><br>直接把 AI-Yearbook.zip 拖给 Codex，输入<br><span>用这个包生成我的年报</span></div></article>
+<div class="codex"><b>用 Codex 制作</b><br>直接把 AI-Yearbook.zip 拖给 Codex，输入<br><span>用这个做我的年报</span></div></article>
 <section><div id="json"><p>拖入 ChatGPT 导出的 ZIP 或对话 JSON<br>在浏览器自动生成，无需解压</p>
 <input id="files" multiple type="file" accept=".zip,.json" aria-label="选择 ChatGPT 对话文件"><label for="files" class="file">选择 ChatGPT 导出文件</label><small id="count">支持多份 conversations.json · 自动识别年份</small></div>
-<div id="permission"><label><input id="topics" type="checkbox"> 展示常聊话题，仅用作年报内容</label><label><input id="quotes" type="checkbox"> 允许展示重复发过的常用短句，如「继续」「谢谢」</label><label><input id="artprefs" type="checkbox"> 允许参考我在对话中明确喜欢的美术细节</label><small id="previewpref" hidden>例如「我喜欢这部动画片头的分屏和大字」</small></div><div class="artrow"><input id="reference" type="file" accept="image/jpeg,image/png,image/webp" aria-label="选择风格参考图"><label for="reference"><img id="thumb" alt="" hidden><span id="artlabel">选择风格参考图</span></label><small id="artnote">选填 · 你的作品会出现在个人版封面</small><button id="clearref" type="button" hidden>移除</button></div>
+<div id="permission"><label><input id="topics" type="checkbox"> 显示常聊话题</label><label><input id="quotes" type="checkbox"> 显示重复发过的常用短句，如「继续」「谢谢」</label></div><div class="artrow"><input id="reference" type="file" accept="image/jpeg,image/png,image/webp" aria-label="添加封面图"><label for="reference"><img id="thumb" alt="" hidden><span id="artlabel">添加封面图</span></label><small id="artnote">选填 · 仅个人版展示这张图片</small><button id="clearref" type="button" hidden>移除</button></div>
 <div id="choice" aria-label="有记录的年份"></div>
 <div class="row action"><label>年份 <input id="year" type="number" min="1000" max="9999" class="year"></label><button id="make" class="primary" hidden>生成年报</button></div>
 <p id="info" role="status"></p></section></div>
-<section id="result" hidden><div class="row"><small><span id="artused" hidden></span>保存后用浏览器打开即可导出视频</small><a class="primary" id="save">保存年报</a></div>
+<section id="result" hidden><div class="row"><small>保存年报后可用浏览器导出视频<br>也可把统计 JSON 交给 GPT 设计，只含汇总数字</small><div class="downloads"><a id="summary" download>保存统计 JSON</a><a class="primary" id="save" download>保存年报</a></div></div>
 <iframe id="out" title="年报预览" sandbox="allow-scripts allow-downloads"></iframe></section></main>
 <script id="bundle" type="application/json">@@ENGINE@@</script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const year=$('year'),note=$('info');
-let url,chosen=[],busy=false,manualYear=false,ref=null;
+let url,summaryUrl,chosen=[],busy=false,manualYear=false,ref=null;
 const music=@@SCORE@@;
 @@ZIPCODE@@
 year.value=new Date().getFullYear();
@@ -81,10 +82,11 @@ $('choice').onclick=e=>{
 };
 function update(){reset();if(!busy&&chosen.length)$('make').click()}
 $('topics').onchange=$('quotes').onchange=update;
-$('artprefs').onchange=()=>{$('previewpref').hidden=!$('artprefs').checked;update()};
 draw();
 function reset(){
   if(url){URL.revokeObjectURL(url);url=null}
+  if(summaryUrl){URL.revokeObjectURL(summaryUrl);summaryUrl=null}
+  $('summary').removeAttribute('href');
   $('save').removeAttribute('href');$('out').removeAttribute('src');$('result').hidden=true;
   note.textContent='';
 }
@@ -122,14 +124,14 @@ function current(c){
 @@ARTWORK@@
 function lock(on){
  busy=on;
- for(const id of ['make','files','year','quotes','topics','artprefs','reference','clearref'])$(id).disabled=on;
+ for(const id of ['make','files','year','quotes','topics','reference','clearref'])$(id).disabled=on;
 }
 function setRef(art){
  ref=art;$('clearref').hidden=$('thumb').hidden=!ref;
  if(ref)$('thumb').src=ref.jpeg;
  else $('thumb').removeAttribute('src');
- $('artlabel').textContent=ref?'更换参考图':'选择风格参考图';
- $('artnote').textContent=ref?'个人版保留图片，脱敏版不带图':'选填 · 你的作品会出现在个人版封面';
+ $('artlabel').textContent=ref?'更换封面图':'添加封面图';
+ $('artnote').textContent=ref?'个人版保留图片，脱敏版不带图':'选填 · 仅个人版展示这张图片';
 }
 $('reference').onchange=async()=>{
  const file=$('reference').files[0];
@@ -148,16 +150,17 @@ $('make').onclick=async()=>{
  try{
    if(manualYear&&!year.value.match(/^[1-9]\d{3}$/))throw Error('请填写四位年份');
    note.textContent='正在排版';
-   const {items,chart,poster,stats,pulse,intro,art}=await analyzeLocal();
-   $('artused').hidden=!$('artprefs').checked;$('artused').textContent=art.note;
+   const {items,chart,poster,stats,pulse,intro,summary}=await analyzeLocal();
    const y=year.value;
    const vars={YEAR:y,YA:y.slice(0,2),YB:y.slice(2),SCOPE:'所给 ChatGPT 记录 · 本机时区',INTRO:intro,
-     REFMODE:[ref?'ref-art'+(ref.x<48?' ref-right':''):'',art.classes].join(' ').trim(),TOTALS:[...stats,0,0,0,0].join(','),PULSE:pulse.join(',')};
+     COVERMODE:ref?'has-cover':'',TOTALS:[...stats,0,0,0,0].join(','),PULSE:pulse.join(',')};
    items.forEach(([t,b,k],i)=>Object.assign(vars,{['TITLE'+i]:t,['BODY'+i]:b,['TAG'+i]:k}));
-   const html=JSON.parse($('bundle').textContent).replace(/__([A-Z]+\d?)__/g,(match,key)=>key==='STATS'?chart:key==='POSTER'?poster:key==='MUSIC'?music:key==='REFCSS'?styleFor(ref)+(art.classes.includes('art-grain')?grainStyle():''):Object.hasOwn(vars,key)?esc(vars[key]):match)
+   const html=JSON.parse($('bundle').textContent).replace(/__([A-Z]+\d?)__/g,(match,key)=>key==='STATS'?chart:key==='POSTER'?poster:key==='MUSIC'?music:key==='COVERCSS'?photoFor(ref):Object.hasOwn(vars,key)?esc(vars[key]):match)
       .replace('<style>',()=>'<style>'+$('letters').textContent);
    if(url)URL.revokeObjectURL(url);
    url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+   summaryUrl=URL.createObjectURL(new Blob([JSON.stringify(summary,null,2)],{type:'application/json;charset=utf-8'}));
+   $('summary').href=summaryUrl;$('summary').download='Yearbook-Stats-'+y+'.json';
    $('save').href=url;$('save').download='Yearbook-'+y+'.html';
    $('result').hidden=false;$('out').src=url;note.textContent=y+' 年 · 十页年报已生成';
    $('result').scrollIntoView({behavior:'instant'});

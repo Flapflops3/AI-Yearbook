@@ -19,7 +19,6 @@ function addStat(s,id,key,m,d,quotes){
  s.dates.set(day,(s.dates.get(day)||0)+1);
  const c=m.content;
  const parts=typeof c==='string'?[c]:Array.isArray(c?.parts)?c.parts:[c?.text];
- if($('artprefs').checked)addArtPreferences(s,parts,m,d);
  if($('topics').checked){
    let fragment='';
    for(const part of parts){
@@ -65,7 +64,7 @@ async function analyzeLocal(){
        const date=Number.isFinite(n)?new Date(n*(Math.abs(n)<1e11?1000:1)):new Date(/T[\d:.]+$/i.test(stamp)?stamp+'Z':stamp);
        const y=date.getFullYear();
        if(!Number.isFinite(+date)||y>9999||y<1000){skipped++;continue}
-       if(!years.has(y))years.set(y,{months:zeros(12),hours:zeros(24),week:zeros(7),sizes:zeros(4),chats:new Map(),dates:new Map(),phrases:new Map(),topics:new Map(),art:new Map()});
+       if(!years.has(y))years.set(y,{months:zeros(12),hours:zeros(24),week:zeros(7),sizes:zeros(4),chats:new Map(),dates:new Map(),phrases:new Map(),topics:new Map()});
        addStat(years.get(y),id,key,m,date,quotes);
      }
    }
@@ -160,5 +159,18 @@ function statsEdition(s,y,extra){
    extra+=' · 话题按关键词匹配';
    pages[words.length?2:1]=monthly(s,extra);
  }
- return {items,art:artDirection(s.art),pulse:s.months.map(n=>Math.round(n/Math.max(...s.months)*1000)),stats:[total,s.chats.size,s.dates.size],chart:pages.join(''),poster:fingerprint(y,s.months),intro:'从 '+displayDay(ordered[0][0])+' 开始的 '+fmt(total)+' 条消息'};
+ const summary={
+   year:y,messages:total,conversations:s.chats.size,active_days:s.dates.size,
+   longest_conversation_messages:turns,
+   conversations_with_followup:[...s.chats.values()].filter(group=>group.size>1).length,
+   peak_daily_messages:topCount
+ };
+ // Never serialize the input or the statistics state. Very small sets omit time bins.
+ if(s.dates.size>=10){
+   summary.messages_by_month_jan_to_dec=[...s.months];
+   summary.messages_by_weekday_mon_to_sun=[...s.week];
+   summary.messages_by_6h_from_midnight=Array.from({length:4},(_,j)=>sum(s.hours.slice(j*6,j*6+6)));
+   summary.text_characters_1_10_11_50_51_200_over_200=[...s.sizes];
+ }
+ return {items,summary,pulse:s.months.map(n=>Math.round(n/Math.max(...s.months)*1000)),stats:[total,s.chats.size,s.dates.size],chart:pages.join(''),poster:fingerprint(y,s.months),intro:'从 '+displayDay(ordered[0][0])+' 开始的 '+fmt(total)+' 条消息'};
 }

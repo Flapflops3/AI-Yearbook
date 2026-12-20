@@ -7,53 +7,43 @@
 <p align="center">
   <a href="https://github.com/Flapflops3/AI-Yearbook/releases/latest/download/AI-Yearbook.zip"><strong>下载工具包</strong></a>　·　
   <a href="https://flapflops3.github.io/AI-Yearbook/"><strong>在线翻看十页样本</strong></a>　·　
-  <a href="https://github.com/Flapflops3/AI-Yearbook/releases/latest/download/AI-Yearbook-Walkthrough.mp4">80 秒使用演示</a>
+  <a href="https://github.com/Flapflops3/AI-Yearbook/releases/latest/download/AI-Yearbook-Walkthrough.mp4">81 秒使用演示</a>
 </p>
 
-[![三件光带系列作品分占封面右侧，左侧是年号和年报标题](media/cover.webp)](https://flapflops3.github.io/AI-Yearbook/)
+[![打开虚构样本，翻看十页互动年报](media/cover.webp)](https://flapflops3.github.io/AI-Yearbook/)
 
-你这一年把最多的 Token 花在了哪个项目上，又把哪句话发给了 AI 二十四次
+哪件作品让你反复改了好几个月，哪句话你对 AI 说了又说
 
-用你选定的记录和作品，做一本能滚动、能听、能录下来的十页互动年报。上面的封面、下文的项目和数字都用虚构材料演示，点开样本就能试，无需上传文件
+把这一年的对话、项目和作品做成一本能滚动、能听、能录下来的互动年报。点开上面的封面就能试，样本里的项目、作品和数字都为演示虚构，无需上传文件
 
 ## 把压缩包拖给 Codex
 
 **第一步**　下载 [AI-Yearbook.zip](https://github.com/Flapflops3/AI-Yearbook/releases/latest/download/AI-Yearbook.zip)，原样拖进 Codex 的新对话，发一句
 
-> 用这个包做我的年报，沿用我最常用的美术风格
+> 用这个做我的年报
 
-**第二步**　选定这次允许读取的资料。可以只统计用量，也可以让它参考作品、分析明确的审美偏好，或展示高频原句。允许参考一幅画和允许把它放进成品是两项选择
+**第二步**　选择这次允许使用的资料。可以只看用量，也可以加入作品、常聊话题或常发的原句。允许参考作品和允许把作品放进年报可以分开选
 
 <p>
-  <img width="49%" src="media/codex.webp" alt="操作示意，拖入压缩包后发送生成要求">
-  <img width="49%" src="media/scope.webp" alt="范围示意，用量、作品、美术偏好、聊天原句分别授权">
+  <img width="49%" src="media/codex.webp" alt="操作示意，将工具包拖进对话并发送请求">
+  <img width="49%" src="media/scope.webp" alt="授权示意，选择可读取和可展示的内容">
 </p>
 
-**第三步**　用浏览器打开生成的 HTML。滑到作品索引，选年度海报、保存脱敏版，或把浏览过程录成视频
+**第三步**　打开助手交给你的 HTML，滚动翻看。喜欢哪一页就停下来，最后可以保存海报、脱敏版或这次浏览的视频
 
-上图是交互示意。拖放不可用时，把 ZIP 的本地路径发给 Codex 即可。只发附件能否直接开始取决于助手。转给朋友时只要发工具包，个人数据由对方自己选择
+如果不能拖放，也可以把 ZIP 在本机的路径发给 Codex。想推荐给朋友，转发工具包就够了，由对方在自己的账号里选择资料
 
-## 你的画风从哪来
+## 为什么每个人拿到的年报会不一样
 
-这位虚构的作者常把细线画成光带，再让大字压在光带上。聊天里还有一句具体的要求
+你账号里的助手会结合它实际看得到的上下文、你选的作品和获准使用的记录，从零设计这一份年报。哪些事值得讲，先看到哪张图，文字怎样出现，画面在哪里停下来，都由这次的内容决定。无需先选风格，也不用额外写设计要求
 
-> 我喜欢《星际牛仔》片头的分屏和大字
-
-![把聊天里明确点出的分屏和大字拆成三个画面，左右保留作者的光带](media/split.webp)
-
-把这两条线索合起来，光带保留在作品里，封面上的作品从扇形排列变成分格构图，标题也跟着放大。两版用的是同一批数据和作品
-
-| 线索有限时的保底版 | 结合作者习惯的个人版 |
-| --- | --- |
-| ![年报保底封面，作品以扇面铺开](media/baseline.webp) | ![年报个人封面，光带与超大标题分屏](media/cover.webp) |
-
-[美术规则](gpt-yearbook/references/art-direction.md)会引导助手核对独立作品中反复出现的线条、取景、字体和动效。只提到片名、讨论剧情或明确否定某种画法时，不据此选择风格。定制后还要和保底版核对内容、可读性和交互
+[创作说明](gpt-yearbook/references/art-direction.md)里也约定了如何检查成品。助手会对照保底版核对数据、可读性、动效和交互，检查手机上的显示。当前环境无法制作网页时，工具包里还备有可直接打开的离线版
 
 ## 十页里有什么
 
 ### 你发得最多的一句话
 
-在样本里，作者在 17 段对话中发了 24 次「继续」，最长连发 3 次。短句单独获准后才会展示
+样本里的作者在 17 段对话中发了 24 次「继续」，最长连发 3 次。只有你允许展示原话时，年报才会引用它
 
 ![高频短句的页面，继续出现二十四次](media/phrase.webp)
 
@@ -86,15 +76,17 @@
 
 ![三件作品的索引，底部可换效果、生成海报、保存脱敏版和导出视频](media/works.webp)
 
-点开作品看细节，用「换个效果？」调整呈现。录制时按浏览器提示选择年报标签页，想保留配乐就同时共享标签页音频。导出能力和格式取决于浏览器
+点开作品看细节，用「换个效果？」调整呈现。录制时按浏览器提示选择年报标签页，想保留配乐就打开年报里的音乐开关。导出能力和格式取决于浏览器
 
 ## 没用过 Codex 也可以
 
-解压 [AI-Yearbook.zip](https://github.com/Flapflops3/AI-Yearbook/releases/latest/download/AI-Yearbook.zip)，用浏览器打开 **Yearbook-Local.html**，选择你从 [ChatGPT 导出的数据](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data) ZIP 或对话 JSON。文件在本地解析，预览后保存成独立 HTML
+解压 [AI-Yearbook.zip](https://github.com/Flapflops3/AI-Yearbook/releases/latest/download/AI-Yearbook.zip)，用浏览器打开 **Yearbook-Local.html**，拖入你从 [ChatGPT 导出的数据](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data) ZIP 或对话 JSON。导出的数据 ZIP 无需再解压
 
-![离线生成器可选择 ChatGPT 导出文件、年份、审美偏好和可展示的参考图](media/offline.webp)
+![离线网页可选择对话文件、年份、常聊话题、常用短句和封面图](media/offline.webp)
 
-免安装版也有十页。可单独开启话题、常用短句和明确的美术偏好。浏览器只识别支持的视觉描述，复杂画风可以把代表作和要求交给有看图能力的助手
+**想直接看年报**　点「保存年报」就能得到十页离线网页，保留配乐和互动。话题、常发短句和封面图都可选，选中的图片按原比例展示
+
+**想让自己的 GPT 重新设计**　点「保存统计 JSON」，把这份汇总和工具包交给支持文件处理的助手。统计文件只保留数字，不含聊天原文、话题、作品、账号或文件路径。只想提供统计时，原始对话可以一直留在本机
 
 | 使用环境 | 入口 |
 | --- | --- |
@@ -109,7 +101,7 @@
 
 ## 短片与源码
 
-[![我和 AI 的这一年，80 秒配乐字幕演示，点此下载](media/film.webp)](https://github.com/Flapflops3/AI-Yearbook/releases/latest/download/AI-Yearbook-Walkthrough.mp4)
+[![我和 AI 的这一年，81 秒使用演示，点此下载](media/film.webp)](https://github.com/Flapflops3/AI-Yearbook/releases/latest/download/AI-Yearbook-Walkthrough.mp4)
 
 [下载演示短片](https://github.com/Flapflops3/AI-Yearbook/releases/latest/download/AI-Yearbook-Walkthrough.mp4) · [下载虚构样本](https://github.com/Flapflops3/AI-Yearbook/releases/latest/download/AI-Yearbook-Demo.html) · [查看版本文件](https://github.com/Flapflops3/AI-Yearbook/releases/latest)
 
@@ -125,11 +117,19 @@ python -m unittest discover -s tests
 python gpt-yearbook/scripts/yearbook.py showcase --require-ten --out dist/sample.html
 ```
 
-生成的两个 ZIP 和免安装网页位于 dist 目录。用自选数据生成时可运行
+两个 ZIP 和免安装网页会生成在 `dist` 目录。想自己写页面，可以用这条命令只提取年报内容
 
 ```sh
-python dist/AI-Yearbook.zip conversations.json --out dist/Yearbook.html
+python dist/AI-Yearbook.zip conversations.json --facts-out dist/facts.json
 ```
+
+先检查 `dist/facts.json`，只保留允许写进年报的数据。如果希望把数据嵌进自己设计的网页，在 `my.html` 中放置一次 `<!--YEARBOOK:DATA-->`，再运行
+
+```sh
+python gpt-yearbook/scripts/author.py --page my.html --facts dist/facts.json --out dist/custom.html
+```
+
+脚本会把占位符替换成 ID 为 `yearbook-data` 的 JSON 数据块，写入前会对 HTML 中的特殊字符做安全转义。页面可在数据块之后用 `JSON.parse(document.getElementById('yearbook-data').textContent)` 取数，无需遵循固定页面结构
 
 [本地数据与工具依赖](gpt-yearbook/references/run.md) · [字体来源与许可](gpt-yearbook/assets/fonts/SOURCES.txt) · [Windows WebView2 声明](gpt-yearbook/desktop/WebView2-NOTICES.txt)
 

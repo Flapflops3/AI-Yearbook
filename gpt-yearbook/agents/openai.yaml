@@ -1,4 +1,4 @@
 interface:
   display_name: "我的 AI 年报"
-  short_description: "按实际作品和惯用美术风格制作带动效、配乐与视频导出的十页互动年报"
-  default_prompt: "用 $gpt-yearbook 做我的年报，沿用我最常用的美术风格。按本次授权读取用量与作品，保留相同质量的十页、互动和视频导出"
+  short_description: "从获准资料独立创作十页互动年报，支持离线、配乐与视频导出"
+  default_prompt: "用这个做我的年报"
