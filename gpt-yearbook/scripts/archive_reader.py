@@ -7,6 +7,7 @@ import io
 import json
 import math
 from pathlib import Path
+from language import tr
 import random
 import re
 import zipfile
@@ -131,7 +132,7 @@ def _branch(conv, warnings):
         key = node.get("parent")
         if key is None:
             return ((k, mapping[k].get("message")) for k in reversed(keys))
-    warnings.add("部分会话缺少可追溯的当前分支，已合并该会话所有分支并去重")
+    warnings.add(tr("部分会话缺少可追溯的当前分支，已合并该会话所有分支并去重", "Merged and deduplicated branches where the active branch was unknown", "現在の分岐が不明な会話は全分岐をまとめ、重複を除外"))
     return ((k, node.get("message")) for k, node in mapping.items() if isinstance(node, dict))
 
 
@@ -145,7 +146,7 @@ def _moment(value, tz, warnings):
             dt = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
             if dt.tzinfo is None:
                 dt = dt.replace(tzinfo=timezone.utc)
-                warnings.add("部分日期未标时区，已按 UTC 解析")
+                warnings.add(tr("部分日期未标时区，已按 UTC 解析", "Dates without a time zone use UTC", "タイムゾーンが不明な日付は UTC で集計"))
             return dt.astimezone(tz)
         if not math.isfinite(seconds):
             return None
@@ -274,11 +275,11 @@ def _read_archives(paths, year: int, tz: tzinfo, *, include_samples=False, obser
     if invalid and not valid:
         raise ValueError("未识别到对话结构，请检查导出的 conversations 文件")
     if invalid:
-        warnings.add(f"已跳过 {invalid} 条结构异常的会话记录")
+        warnings.add(tr(f"已跳过 {invalid} 条结构异常的会话记录", f"Skipped malformed conversations · {invalid}", f"形式の異なる会話 {invalid} 件を除外"))
     if skipped:
-        warnings.add(f"有 {skipped} 条用户消息时间无效，未计入年度统计")
+        warnings.add(tr(f"有 {skipped} 条用户消息时间无效，未计入年度统计", f"Messages without valid dates excluded · {skipped}", f"日付が無効なメッセージ {skipped} 件を除外"))
     if not daily:
-        warnings.add(f"所给记录中未找到 {year} 年的有效用户消息")
+        warnings.add(tr(f"所给记录中未找到 {year} 年的有效用户消息", f"No dated messages for {year}", f"{year} 年の有効なメッセージはありません"))
     return {
         "conversations": len(seen), "messages": sum(monthly), "days": len(daily),
         "monthly": monthly, "daily": dict(sorted(daily.items())), "skipped": skipped,

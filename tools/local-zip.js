@@ -1,8 +1,7 @@
 /* Read only the central directory and recognized chat partitions.
    No archive paths are written to disk. Decoding is bounded per partition. */
 const LIMIT=100*1024*1024;
-const badZip='无法读取这个 ZIP，请检查导出文件是否完整';
-function check(ok,message=badZip){if(!ok)throw Error(message)}
+function check(ok,key='zipError'){if(!ok)throw Error(t(key))}
 const crcLut=Uint32Array.from({length:256},(_,n)=>{
   for(let j=0;j<8;j++)n=(n>>>1)^((n&1)?0xedb88320:0);
   return n;
@@ -24,7 +23,7 @@ function u64(v,i){
 }
 async function unzip(f,item,dir){
   const {offset,packed,size,method,crc,name}=item;
-  check(size>0&&size<=LIMIT&&packed<=LIMIT+1024*1024,'单份对话 JSON 需在 100 MiB 以内，较大的记录可改用通用包');
+  check(size>0&&size<=LIMIT&&packed<=LIMIT+1024*1024,'jsonSize');
   const local=await view(f,offset,30);
   check(u32(local,0)===0x04034b50&&u16(local,8)===method&&!(u16(local,6)&1));
   const start=offset+30+u16(local,26)+u16(local,28);
@@ -34,9 +33,9 @@ async function unzip(f,item,dir){
     check(packed===size);
     bytes=new Uint8Array(await f.slice(start,start+packed).arrayBuffer());
   }else{
-    check(method===8,'暂不支持这种压缩方式，请选择解压后的对话 JSON');
+    check(method===8,'compression');
     let codec;
-    try{codec=new DecompressionStream('deflate-raw')}catch{throw Error('当前浏览器不支持直接解压，请选择解压后的对话 JSON')}
+    try{codec=new DecompressionStream('deflate-raw')}catch{throw Error(t('browserZip'))}
     const reader=f.slice(start,start+packed).stream().pipeThrough(codec).getReader();
     bytes=new Uint8Array(size);
     let pos=0;
@@ -47,10 +46,10 @@ async function unzip(f,item,dir){
         bytes.set(value,pos);pos+=value.length;
       }
       check(pos===size);
-    }catch{await reader.cancel().catch(()=>{});throw Error(badZip)}
+    }catch{await reader.cancel().catch(()=>{});throw Error(t('zipError'))}
   }
-  check(checksum(bytes)===crc,'ZIP 数据校验未通过，请重新下载导出文件');
-  return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+  check(checksum(bytes)===crc,'checksum');
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{throw Error(t('jsonError'))}
 }
 async function members(f){
   const start=Math.max(0,f.size-65557),end=await view(f,start,f.size-start);
@@ -63,7 +62,7 @@ async function members(f){
     const rec=await view(f,u64(loc,8),56);check(u32(rec,0)===0x06064b50&&!u32(rec,16)&&!u32(rec,20));
     count=u64(rec,32);size=u64(rec,40);dir=u64(rec,48);
   }
-  check(count<=250000&&size<=64*1024*1024,'导出目录太大，请选择解压后的对话 JSON');
+  check(count<=250000&&size<=64*1024*1024,'tooMany');
   check(dir+size<=start+at);
   const v=await view(f,dir,size),items=[],decoder=new TextDecoder();
   let p=0,isKit=false;
@@ -74,7 +73,7 @@ async function members(f){
     const name=decoder.decode(new Uint8Array(v.buffer,p+46,nameLen));
     if(name==='Yearbook-Local.html'||name==='gpt-yearbook/generate.py')isKit=true;
     if(/^(?:[^/\\]+[/\\])*conversations(?:[-_]\d+)?\.json$/i.test(name)&&!name.startsWith('__MACOSX/')){
-      check(!(u16(v,p+8)&1),'请先解密 ZIP，选取其中的 conversations.json 文件');
+      check(!(u16(v,p+8)&1),'encrypted');
       const item={name,offset:u32(v,p+42),size:u32(v,p+24),packed:u32(v,p+20),crc:u32(v,p+16),method:u16(v,p+10)};
       for(let j=extra;j+4<=limit;){
         const endField=j+4+u16(v,j+2);check(endField<=limit);
@@ -91,18 +90,18 @@ async function members(f){
     }
     p=next;
   }
-  check(items.length>0,isKit?'选到年报工具包了，请换成自己从 ChatGPT 导出的数据 ZIP':'ZIP 中没有找到 conversations.json 或编号分片');
+  check(items.length>0,isKit?'kit':'missing');
   return items.map(item=>({text:()=>unzip(f,item,dir)}));
 }
 async function* partitions(files){
   let n=0;
   for(const file of files){
     if(/\.json$/i.test(file.name)){
-      check(file.size<=LIMIT,'单份 JSON 需在 100 MiB 以内');
+      check(file.size<=LIMIT,'jsonSize');
       yield [n++,file];
     }else if(/\.zip$/i.test(file.name)){
       const list=await members(file);
       for(const part of list)yield [n++,part];
-    }else throw Error('请选择 ChatGPT 导出的 ZIP 或对话 JSON');
+    }else throw Error(t('extension'));
   }
 }

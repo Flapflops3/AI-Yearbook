@@ -1,3 +1,5 @@
+<p align="center"><strong>简体中文</strong>　·　<a href="README.ja.md">日本語</a>　·　<a href="README.en.md">English</a></p>
+
 <p align="center"><strong>AI YEARBOOK</strong></p>
 
 <h1 align="center">我和 AI 的这一年</h1>
@@ -6,15 +8,17 @@
 
 <p align="center">
   <a href="https://github.com/Flapflops3/AI-Yearbook/releases/latest/download/AI-Yearbook.zip"><strong>下载工具包</strong></a>　·　
-  <a href="https://flapflops3.github.io/AI-Yearbook/"><strong>在线翻看十页样本</strong></a>　·　
+  <a href="https://flapflops3.github.io/AI-Yearbook/?lang=zh-CN"><strong>在线翻看十页样本</strong></a>　·　
   <a href="https://github.com/Flapflops3/AI-Yearbook/releases/latest/download/AI-Yearbook-Walkthrough.mp4">81 秒使用演示</a>
 </p>
 
-[![打开虚构样本，翻看十页互动年报](media/cover.webp)](https://flapflops3.github.io/AI-Yearbook/)
+[![打开虚构样本，翻看十页互动年报](media/cover.webp)](https://flapflops3.github.io/AI-Yearbook/?lang=zh-CN)
 
 哪件作品让你反复改了好几个月，哪句话你对 AI 说了又说
 
 把这一年的对话、项目和作品做成一本能滚动、能听、能录下来的互动年报。点开上面的封面就能试，样本里的项目、作品和数字都为演示虚构，无需上传文件
+
+**选择语言**　用中文、日语或英语向 Codex 提出请求，年报会跟随当前对话的语言。也可以直接指定输出语言。离线网页默认使用浏览器语言，可用「界面与年报语言」切换，预览和保存结果会一起切换。原话和作品名保留原文
 
 ## 把压缩包拖给 Codex
 
@@ -43,7 +47,7 @@
 
 ### 你发得最多的一句话
 
-样本里的作者在 17 段对话中发了 24 次「继续」，最长连发 3 次。只有你允许展示原话时，年报才会引用它
+下图里的作者在 17 段对话中发了 24 次「继续」，最长连发 3 次。只有你允许展示原话时，年报才会引用它
 
 ![高频短句的页面，继续出现二十四次](media/phrase.webp)
 
@@ -116,6 +120,8 @@ python -m pip install zstandard
 python -m unittest discover -s tests
 python gpt-yearbook/scripts/yearbook.py showcase --require-ten --out dist/sample.html
 ```
+
+命令行默认跟随系统语言。用 `--lang en`、`--lang ja` 或 `--lang zh-CN` 指定英文、日文或简体中文，适用于工具包、generate.py 和 showcase、render 命令
 
 两个 ZIP 和免安装网页会生成在 `dist` 目录。想自己写页面，可以用这条命令只提取年报内容
 

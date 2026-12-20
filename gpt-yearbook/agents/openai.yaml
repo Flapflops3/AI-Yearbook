@@ -1,4 +1,4 @@
 interface:
-  display_name: "我的 AI 年报"
-  short_description: "从获准资料独立创作十页互动年报，支持离线、配乐与视频导出"
-  default_prompt: "用这个做我的年报"
+  display_name: "AI Yearbook"
+  short_description: "Create a ten-page AI yearbook in English, Japanese or Chinese"
+  default_prompt: "Use $gpt-yearbook to make my yearbook in the language I use in this conversation"

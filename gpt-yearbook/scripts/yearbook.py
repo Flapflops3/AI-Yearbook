@@ -1,4 +1,4 @@
-"""Build a private, offline, printable Chinese GPT yearbook. Python 3.10+."""
+"""Build a private, offline, printable multilingual GPT yearbook. Python 3.10+."""
 import argparse
 import sys
 from pathlib import Path
@@ -8,6 +8,8 @@ import base64
 import json
 import math
 from embed_fonts import font_css
+from language import using_language, current_lang, tr, month, track_name, heading, count
+from asset_i18n import localize_asset
 from field import landscape
 from studio import reel, ledgers, typeprints, collection
 import re
@@ -21,7 +23,7 @@ from rhythm_view import rhythm_html
 from peakdays import peakdays_html
 from footprints import footprints_html
 from edition import appearance, compose
-from identity import identity, metrics as poster_stats, TRACKS
+from identity import identity, metrics as poster_stats
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 NAMES = ("orbit", "tide", "pulse")
@@ -66,14 +68,22 @@ def ranking(raw):
     return sorted(rows, key=lambda pair: (-pair[1], pair[0]))
 
 
-def render(d, theme="auto", *, custom="", cover_image=None, palette=None, tokens=None, gallery=None):
+def asset(name):
+    raw = (ASSETS / name).read_text(encoding="utf-8")
+    return localize_asset(name, raw, current_lang())
+
+def render(d, theme="auto", *, custom="", cover_image=None, palette=None, tokens=None, gallery=None, lang=None):
+    with using_language(lang or d.get("lang")):
+        return _render(d, theme, custom, cover_image, palette, tokens, gallery)
+
+def _render(d, theme, custom, cover_image, palette, tokens, gallery):
     d=dict(d)
     year = integer(d["year"], 9999)
     if year < 1000:
         raise ValueError("请输入四位年份")
     offset = d.get("offset")
     tz = ("UTC" + offset) if offset and zone(offset) else ""
-    source = text(d.get("source"), 48)
+    source = text(d.get("source"), tr(48, 84, 64))
     if not source:
         raise ValueError("source 需说明使用了哪些记录")
     demo = d.get("demo") is True
@@ -121,13 +131,13 @@ def render(d, theme="auto", *, custom="", cover_image=None, palette=None, tokens
     line,last=echoes(d.get("echoes",{}),text)
     if not (line or last or tokens or gallery or stories or messages or days or chats or asked or local or d.get("note")):
         raise ValueError("没有足够的年度素材，请确认年份或选择可核实的对话或作品")
-    title = text(d.get("title"), 15) or "我和 GPT 的这一年"
-    intro = text(d.get("intro"), 45)
+    title = text(d.get("title"), tr(15, 46, 26)) or heading("GPT")
+    intro = text(d.get("intro"), tr(45, 100, 60))
     if not intro:
         if days:
-            intro = f"这一年，有 {days:,} 天你给 GPT 发过消息"
+            intro = tr(f"这一年，有 {days:,} 天你给 GPT 发过消息",f"You sent messages to GPT on {count(days, 'day')}",f"GPT にメッセージを送ったのは {days:,} 日")
         elif asked or local:
-            intro = "翻看今年常用的技能"
+            intro = tr("翻看今年常用的技能", "Your most used skills this year", "今年よく使ったスキル")
         else:
             intro = source
     if (d.get("rhythms") or d.get("reviewed")) and not tokens:
@@ -179,34 +189,36 @@ def render(d, theme="auto", *, custom="", cover_image=None, palette=None, tokens
         <h1>{title}</h1>
         <div class="year" aria-label="{year}">{''.join(f'<span>{n}</span>' for n in str(year))}</div>
         <p class="intro">{intro}</p>
-        <button class="start" type="button" aria-label="向下滚动"><i class="wheel" aria-hidden="true"></i></button>
+        <button class="start" type="button" aria-label="{tr('向下滚动','Scroll down','下にスクロール')}"><i class="wheel" aria-hidden="true"></i></button>
       </div>"""
     if studio:
         start_id = integer(d.get("focus",0),47)
-        cover = reel(selected,start_id,year,title,text(d.get("intro"),45),text,bool(gallery),bool(tokens))
-    page("卷首", "cover", cover)
+        cover = reel(selected,start_id,year,title,text(d.get("intro"),tr(45, 100, 60)),text,bool(gallery),bool(tokens))
+    page(tr("卷首", "Cover", "表紙"), "cover", cover)
     if last:
-        page("口头禅","catchphrase",last)
+        page(tr("口头禅", "Frequent phrases", "よく使う一言"),"catchphrase",last)
     if line:
-        page("高频长句","echo",line)
+        page(tr("高频长句", "Repeated lines", "繰り返した言葉"),"echo",line)
     if d.get("discoveries"):
         from discoveries import render as findings
         body=findings(d["discoveries"])
         if body:
-            page("年度发现","discoveries",body)
+            page(tr("年度发现", "Highlights", "今年の発見"),"discoveries",body)
     if tokens:
-        page("用量","usage",ledgers(tokens,text,d))
-        page("高峰日","peakdays",peakdays_html(tokens))
-        page("项目足迹","footprints",footprints_html(tokens))
+        page(tr("用量", "Usage", "使用量"),"usage",ledgers(tokens,text,d))
+        page(tr("高峰日", "Peak days", "利用の多い日"),"peakdays",peakdays_html(tokens))
+        page(tr("项目足迹", "Project history", "プロジェクトの歩み"),"footprints",footprints_html(tokens))
         if d.get('reviewed'):
-            page("项目复核","audit",review_html(d['reviewed'],tokens,text))
+            page(tr("项目复核", "Attribution", "集計の内訳"),"audit",review_html(d['reviewed'],tokens,text))
         if d.get('rhythms'):
             stats=d['rhythms']
             if stats['total']!=tokens['total'] or stats['responses']!=tokens['responses'] or stats['offset']!=d['offset']:
                 raise ValueError("节律与用量须采用同一批记录、时间窗口和时区")
-            page("节律","rhythm",rhythm_html(stats))
+            page(tr("节律", "Rhythm", "リズム"),"rhythm",rhythm_html(stats))
     if messages or days or chats:
-        metrics = [(messages,"条用户消息"), (chats,"段对话"), (days,"个活跃日")]
+        metrics = [(messages,tr("条用户消息","message" if messages==1 else "messages","メッセージ")),
+                   (chats,tr("段对话","chat" if chats==1 else "chats","会話")),
+                   (days,tr("个活跃日","active day" if days==1 else "active days","利用日数"))]
         facts = "".join(f'<div class="fact"><strong>{n:,}</strong><span>{unit}</span></div>'
                         for n, unit in metrics if n is not None)
         chart = ""
@@ -214,18 +226,22 @@ def render(d, theme="auto", *, custom="", cover_image=None, palette=None, tokens
             peak = max(monthly)
             m = monthly.index(peak) + 1
             peak_text = f"{m} 月，写下 {peak:,} 条消息" if monthly.count(peak)==1 else f"{monthly.count(peak)} 个月并列最高，每月 {peak:,} 条"
+            tied = monthly.count(peak)
+            peak_text = tr(peak_text,
+                           f"{month(m)} · {count(peak, 'message')}" if tied==1 else f"{tied} months tied at {count(peak, 'message')} each",
+                           f"{m}月に {peak:,} 件のメッセージ" if tied==1 else f"{tied} か月が {peak:,} 件で最多")
             bars = []
             for i,n in enumerate(monthly,1):
                 active = "active" if i==m else ""
                 bars.append(f'<button class="col {active}" data-month="{i}" data-n="{n:,}" '
-                    f'aria-label="{i} 月，{n:,} 条用户消息" aria-pressed="{str(i==m).lower()}">'
+                    f'aria-label="{month(i)} · {tr(f"{n:,} 条用户消息", count(n, "message"), f"{n:,}件")}" aria-pressed="{str(i==m).lower()}">'
                     f'<span class="stick" style="height:{100*n/peak:.3f}%"><b>{n:,}</b></span>'
                     f'<span class="mon">{i:02}</span></button>')
-            chart = (f'<div class="chart"><div class="legend"><b id="picked" aria-live="polite">{m} 月 · {peak:,} 条</b>'
-                     f'<span>每月用户消息</span></div><div class="bars">{"".join(bars)}</div></div>')
+            chart = (f'<div class="chart"><div class="legend"><b id="picked" aria-live="polite">{month(m)} · {tr(f"{peak:,} 条",count(peak, "message"), f"{peak:,}件")}</b>'
+                     f'<span>{tr("每月用户消息","Messages by month","月別のメッセージ数")}</span></div><div class="bars">{"".join(bars)}</div></div>')
         else:
-            peak_text = "这一年的对话"
-        page("对话", "counts", f'<div class="headline">{label("对话节奏")}<h2>{peak_text}</h2></div>'
+            peak_text = tr("这一年的对话", "A year of chats", "一年の会話")
+        page(tr("对话", "Chats", "会話"), "counts", f'<div class="headline">{label(tr("对话节奏", "Monthly activity", "月ごとの会話"))}<h2>{peak_text}</h2></div>'
              f'<div class="figures">{facts}</div>{chart}')
     if daily:
         peak = max(daily.values())
@@ -243,19 +259,19 @@ def render(d, theme="auto", *, custom="", cover_image=None, palette=None, tokens
                 streak = max(streak,current)
                 l = math.ceil(math.sqrt(val/peak)*4) if val else 0
                 space = f' style="grid-column-start:{first.weekday()+1}"' if j==0 else ""
-                grid.append(f'<i class="l{l}" title="{dt.isoformat()} · {val:,} 条"{space}></i>')
-            months.append(f'<div class="cal"><b>{m:02} 月</b><div>{"".join(grid)}</div></div>')
-        page("日历","calendar",f'<div>{label("活跃日历")}<h2>最长连续 {streak} 天发来消息</h2></div>'
-             f'<div class="months">{"".join(months)}</div><p class="small">周一至周日　·　单日最高 {peak:,} 条</p>')
-    for group, head, unit, metric in [(asked,"你点名的 Skill","对话数","点名该技能的对话数"),
-                                      (local,"Codex 技能榜","主会话数","请求读取该技能的主会话数")]:
+                grid.append(f'<i class="l{l}" title="{dt.isoformat()} · {tr(f"{val:,} 条",count(val, "message"),f"{val:,}件")}"{space}></i>')
+            months.append(f'<div class="cal"><b>{tr(f"{m:02} 月", month(m), month(m))}</b><div>{"".join(grid)}</div></div>')
+        page(tr("日历", "Calendar", "カレンダー"),"calendar",f'<div>{label(tr("活跃日历", "Activity calendar", "利用カレンダー"))}<h2>{tr(f"最长连续 {streak} 天发来消息",f"Longest streak · {streak} "+("day" if streak==1 else "days"),f"最長 {streak} 日連続で利用")}</h2></div>'
+             f'<div class="months">{"".join(months)}</div><p class="small">{tr(f"周一至周日　·　单日最高 {peak:,} 条",f"Mon–Sun · Daily high of {peak:,}",f"月曜から日曜 · 1日の最多は {peak:,} 件")}</p>')
+    for group, head, unit, metric in [(asked,tr("你点名的 Skill", "Skills you mentioned", "名前を挙げたスキル"),tr("对话数", "Chats", "会話数"),tr("点名该技能的对话数", "Chats that mention this skill", "このスキルに言及した会話数")),
+                                      (local,tr("Codex 技能榜", "Top Codex skills", "よく使った Codex スキル"),tr("主会话数", "Main sessions", "メインセッション数"),tr("请求读取该技能的主会话数", "Main sessions that requested this skill file", "スキルの読み込みを依頼したメインセッション数"))]:
         if not group:
             continue
         rows = []
         for i,(k,n) in enumerate(group[:7]):
             rows.append(f'<li><span class="rank">{i+1:02}</span><span class="slug">{escape(k)}</span>'
                         f'<strong>{n:,}</strong><i style="width:{100*n/group[0][1]:.2f}%"></i></li>')
-        page("技能","skills",f'<div>{label(f"共 {len(group)} 项")}<h2>{head}</h2></div>'
+        page(tr("技能", "Skills", "スキル"),"skills",f'<div>{label(tr(f"共 {len(group)} 项",count(len(group), "skill"),f"全{len(group)}件"))}<h2>{head}</h2></div>'
              f'<div class="skill-list"><div class="skill-unit" title="{metric}">{unit}</div>'
              f'<ol aria-label="{metric}">{"".join(rows)}</ol></div>')
 
@@ -265,21 +281,24 @@ def render(d, theme="auto", *, custom="", cover_image=None, palette=None, tokens
         for i,s in enumerate(items):
             if not isinstance(s, dict) or not s.get("title") or not s.get("body"):
                 raise ValueError("每条片段都需要标题和正文")
-            tag = text(s.get("tag"), 16) or "年度片段"
+            tag = text(s.get("tag"), tr(16,32,20)) or tr("年度片段", "Moments", "今年の思い出")
             when = text(s.get("date"), 12) or str(year)
-            name = text(s["title"], 16)
-            body = text(s["body"], 85)
+            name = text(s["title"], tr(16,44,24))
+            body = text(s["body"], tr(85,220,110))
             cards.append(f'<article class="card" data-stack="{i}"><div class="cardmeta">{when}<span>NO. {block+i+1:02}</span></div>'
                          f'<h3>{name}</h3><p>{body}</p><b>{tag}</b></article>')
             buttons.append(f'<button class="chapter" aria-pressed="{str(not i).lower()}"><span>{block+i+1:02}</span>{name}</button>')
-        page("片段","stories",f'<div>{label("年度片段")}<h2>这一年，记得这些事</h2>'
-             f'<div class="index">{"".join(buttons)}</div></div><div class="stack" tabindex="0" aria-label="左右切换卡片">{"".join(cards)}</div>')
-    closing = text(d.get("closing"), 24) or "把这一年，留在这里"
+        page(tr("片段", "Moments", "思い出"),"stories",f'<div>{label(tr("年度片段", "Moments", "今年の思い出"))}<h2>{tr("这一年，记得这些事","Moments to remember","心に残った出来事")}</h2>'
+             f'<div class="index">{"".join(buttons)}</div></div><div class="stack" tabindex="0" aria-label="{tr("左右切换卡片","Switch cards","カードを切り替え")}">{"".join(cards)}</div>')
+    closing = text(d.get("closing"), 24) or tr("把这一年，留在这里", "A year to remember", "この一年をここに")
     note = text(d.get("note"), 72)
     if not note and monthly and messages:
-        note = f"在有记录的 {sum(v>0 for v in monthly)} 个月里，你一共发来 {messages:,} 条消息"
+        active_count=sum(v>0 for v in monthly)
+        note = tr(f"在有记录的 {active_count} 个月里，你一共发来 {messages:,} 条消息",
+                  f"{count(messages, 'message')} across {count(active_count,'active month')}",
+                  f"利用した {active_count} か月間で {messages:,} 件のメッセージ")
     notices = "　".join(text(w, 90) for w in d.get("warnings", []))
-    if len(notices)>230:
+    if len(notices)>tr(230, 450, 310):
         raise ValueError("请把记录说明精简至 230 字以内")
     comparison = ""
     if d.get("compare") is not None:
@@ -289,62 +308,64 @@ def render(d, theme="auto", *, custom="", cover_image=None, palette=None, tokens
         captions=[text(gallery[i]["title"],64) for i in (a,b)]
         comparison = f"""<figure class="pair" data-before="{a}" data-after="{b}">
         <div class="reveal"><div class="leftshot"></div><div class="rightshot"></div>
-          <div class="divider"><i></i></div><input type="range" min="0" max="100" value="52" aria-label="拖动对比两件作品">
+          <div class="divider"><i></i></div><input type="range" min="0" max="100" value="52" aria-label="{tr('拖动对比两件作品','Drag to compare works','ドラッグして作品を比較')}">
         </div>
         <figcaption><button data-place="100">{captions[0]}</button><button data-place="0">{captions[1]}</button></figcaption>
         </figure>"""
         legend=text(d.get("compare_title"),50)
         caption=text(d.get("compare_note"),90)
         comparison=f'<div class="duet"><div><h2>{legend}</h2><p>{caption}</p></div>{comparison}</div>'
-    music_credit="原创配乐《"+TRACKS[track]+"》"
+    song = track_name(track)
+    music_credit=tr(f"原创配乐《{song}》", f"Original music · {song}", f"オリジナル曲「{song}」")
     creditline=text(d.get("credit"),100)
-    if "原创配乐《" not in creditline:
+    if tr("原创配乐《","Original music · ","オリジナル曲「") not in creditline:
         creditline=(creditline+"　·　" if creditline else "")+music_credit
     credit=f'<b>{source}　{tz}</b><span>{notices}</span><span>{creditline}</span>'
     if gallery or len(selected)>2 or (d.get('portable') and selected):
         grid=collection(selected,text,typographic=not gallery)
         if d.get("closing") or d.get("note"):
             credit=f'<span>{text(d.get("closing"),24)}　{text(d.get("note"),72)}</span>'+credit
-        page("作品索引" if gallery else "年度字图","archive",
+        page(tr("作品索引", "Selected works", "作品一覧") if gallery else tr("年度字图", "Word art", "言葉のアート"),"archive",
              comparison+grid+finale("", "",credit))
     else:
-        page("尾声","closepage",finale(closing,note,credit))
-    contents={**d,'portable_gallery':gallery or [],'edition_track':TRACKS[track]} if d.get('portable') else d
+        page(tr("尾声", "Closing", "おわりに"),"closepage",finale(closing,note,credit))
+    contents={**d,'portable_gallery':gallery or [],'edition_track':track_name(track)} if d.get('portable') else d
     pages=compose(parts,tokens,contents,year,source)
-    html = (ASSETS / "book.html").read_text(encoding="utf-8")
+    html = asset("book.html")
     if studio:
         html = html.replace('<html lang=', '<html data-studio="true" lang=')
     shell = Template(html)
-    studio_css = (ASSETS / "studio.css").read_text(encoding="utf8") if studio or tokens else ""
+    studio_css = asset("studio.css") if studio or tokens else ""
     if d.get('portable'):
-        studio_css+="\n"+(ASSETS/"portable.css").read_text(encoding="utf8")
-    interactive = (ASSETS / "studio.js").read_text(encoding="utf8") if studio or tokens else ""
-    history = (ASSETS / "constellation.js").read_text(encoding="utf8") if not studio else ""
+        studio_css+="\n"+asset("portable.css")
+    interactive = asset("studio.js") if studio or tokens else ""
+    history = asset("constellation.js") if not studio else ""
     sections={cls for _,cls,body in parts if body}
     if any('class="page supp-' in p[:100] for p in pages):
-        studio_css+="\n"+(ASSETS / "supplement.css").read_text(encoding="utf-8")
+        studio_css+="\n"+asset("supplement.css")
     for name in [k for k in ("rhythm","peakdays","footprints","discoveries") if k in sections] + ["end","export","edition","poster"]:
         if name!="export":
-            studio_css+="\n"+(ASSETS / (name+".css")).read_text(encoding="utf-8")
+            studio_css+="\n"+asset((name+".css"))
         if name!="edition":
-            interactive+="\n"+(ASSETS / (name+".js")).read_text(encoding="utf-8")
+            interactive+="\n"+asset((name+".js"))
     fontset = re.sub('data:(?:image/webp|video/mp4);base64,[^"]+', '', "".join(pages))
     dynamic = "查看用量阅读年报个人年报演示数据播放暂停收起无记录全部项目本月未检测到用量配乐关闭继续我的年度印记每月相对活跃度分享版仅展示概略统计千亿万条消息段对话个日件作品项技能保存海报《页边雨》《跳格子》"
-    return shell.substitute(**styles, year=year, title=title, theme=theme, badge="演示数据" if demo else "个人年报",
+    return shell.substitute(**styles, year=year, title=title, theme=theme, badge=tr("演示数据", "Sample data", "サンプル") if demo else tr("个人年报", "My yearbook", "私の年鑑"),
                             kind=kind,track=track,stats=poster_values,pulse=pulse,
                             brand=text(d.get('brand','GPT'),6),
                             pages="\n".join(pages), art=score, photo=photo,
-                            style=font_css(fontset+dynamic+shell.template+"原版再看一次重试另存下载本次浏览可重新选择未录制屏幕环境请只选择所在的标签页当前浏览器无法录制请用桌面版或新版已取消导出成功生成导出失败权限后重试"+"退出全屏动效开启动效关闭回到开头保存成功停止录制请选择当前标签页已完成视频下载浏览此环境暂不支持录制使用桌面版取消失败请检查权限后再试需安装正在处理仅录年报窗口")+(ASSETS/"book.css").read_text(encoding="utf-8")+studio_css+custom,
+                            style=font_css(fontset+dynamic+shell.template+"原版再看一次重试另存下载本次浏览可重新选择未录制屏幕环境请只选择所在的标签页当前浏览器无法录制请用桌面版或新版已取消导出成功生成导出失败权限后重试"+"退出全屏动效开启动效关闭回到开头保存成功停止录制请选择当前标签页已完成视频下载浏览此环境暂不支持录制使用桌面版取消失败请检查权限后再试需安装正在处理仅录年报窗口")+asset("book.css")+studio_css+custom,
                             music=base64.b64encode((ASSETS/(track+".ogg")).read_bytes()).decode("ascii"),
-                            sound=(ASSETS/"music.js").read_text(encoding="utf8"),
+                            sound=asset("music.js"),
                             fx=history+interactive,
-                            js=(ASSETS/"motion.js").read_text(encoding="utf-8")), theme, len(pages)
+                            js=asset("motion.js")), theme, len(pages)
 
 
 def main():
     cli = argparse.ArgumentParser(description="GPT 年报 · 分析、排版与导出")
     commands = cli.add_subparsers(dest="command", required=True)
     scan = commands.add_parser("analyze")
+    scan.add_argument("--lang", default="auto")
     scan.add_argument("archive", type=Path)
     scan.add_argument("--year", type=int, required=True)
     scan.add_argument("--offset", required=True)
@@ -352,6 +373,7 @@ def main():
     scan.add_argument("--out", type=Path, required=True)
     for command in ("render","demo","showcase"):
         build = commands.add_parser(command)
+        build.add_argument("--lang", default="auto", help="auto, zh-CN, en or ja")
         build.add_argument("--require-ten",action="store_true",help="检查十个阅读区是否完整，不用虚构数据补足")
         if command=="render":
             build.add_argument("input", type=Path)
@@ -369,6 +391,10 @@ def main():
         build.add_argument("--theme", choices=("auto",*NAMES),default="auto")
         build.add_argument("--out", type=Path,required=True)
     args = cli.parse_args()
+    with using_language(getattr(args, "lang", "auto")):
+        run(args, cli)
+
+def run(args, cli):
     try:
         out = args.out
         out.parent.mkdir(parents=True,exist_ok=True)
@@ -378,7 +404,7 @@ def main():
                 raise ValueError("输入、统计和摘录应分开，输出需为 JSON 文件")
             d = read_archive(args.archive,args.year,zone(args.offset), include_samples=bool(args.samples))
             samples = d.pop("samples")
-            d.update(year=args.year,offset=args.offset,source="所给 ChatGPT 导出记录")
+            d.update(year=args.year,offset=args.offset,source=tr("所给 ChatGPT 导出记录", "ChatGPT export", "ChatGPT のエクスポート"))
             if args.samples:
                 args.samples.parent.mkdir(parents=True,exist_ok=True)
                 args.samples.write_text(json.dumps(samples,ensure_ascii=False,indent=2),encoding="utf-8")
@@ -403,7 +429,7 @@ def main():
                 if tokens.get('warnings'):
                     for msg in tokens['warnings']:
                         print(msg)
-                    d["warnings"] = d.get("warnings",[]) + ["Token 来源有缺口，仅计可核实的记录"]
+                    d["warnings"] = d.get("warnings",[]) + [tr("Token 来源有缺口，仅计可核实的记录", "Some token records are missing. Only verified totals are shown", "トークンの記録に欠落があるため、確認できた分だけを集計")]
             if not demo:
                 for section in ("reviewed","rhythms","echoes"):
                     if getattr(args,section):
@@ -432,10 +458,10 @@ def main():
                         custom += " .year{font-style:normal!important;font-weight:400!important}"
             if args.cover is not None and args.cover.resolve()==out.resolve():
                 raise ValueError("不能覆盖输入素材")
-            body,theme,n = render(d,args.theme,custom=custom,cover_image=args.cover,palette=d.get('palette'),tokens=tokens,gallery=gallery)
+            body,theme,n = render(d,args.theme,lang=current_lang(),custom=custom,cover_image=args.cover,palette=d.get('palette'),tokens=tokens,gallery=gallery)
             if args.require_ten and n!=10:
                 raise ValueError(f"当前素材仅支持 {n} 个阅读区，请检查已授权汇总或取消十区检查")
-            print(f"{theme} · {n} 个章节")
+            print(f"{theme} · {n} " + tr("个章节","sections","セクション"))
         out.write_text(body,encoding="utf-8")
     except (ValueError,OSError,KeyError,TypeError,AttributeError,RuntimeError) as e:
         cli.error(str(e))

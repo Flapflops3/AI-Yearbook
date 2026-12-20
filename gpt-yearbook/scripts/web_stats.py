@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from archive_reader import _read_archives
+from language import tr
 
 
 # Only literal matches may be published. Avoid returning arbitrary user input,
@@ -15,6 +16,9 @@ _SAFE = frozenset((
     "简短点", "精简一下", "举个例子", "翻译一下", "为什么", "然后呢", "还有吗",
     "可以", "可以的", "好", "好的", "好呀", "行", "是的", "没问题", "明白了",
     "知道了", "谢谢", "谢谢你", "感谢", "很好", "不错", "太好了", "很棒",
+    "Continue", "continue", "Go on", "go on", "Keep going", "keep going", "Please continue",
+    "Try again", "Again", "Thanks", "thanks", "Thank you", "thank you", "Next", "next",
+    "続けて", "続けてください", "もう一度", "ありがとう", "ありがとうございます", "はい", "次へ", "お願いします",
     "你好", "早安", "晚安", "ok", "OK", "Ok", "yes", "Yes", "hi", "Hi",
 ))
 
@@ -93,7 +97,7 @@ def analyze(paths, year, offset, *, phrases=False, personalize=False):
         if length:
             lengths[(length > 10) + (length > 50) + (length > 200)] += 1
         if phrases:
-            phrase = text.strip() if length <= 4 else ""
+            phrase = text.strip() if length <= 16 else ""
             trails[cid].append((moment, phrase if phrase in _SAFE else None))
 
     result = _read_archives(files, year, tz, observe=count)
@@ -102,7 +106,7 @@ def analyze(paths, year, offset, *, phrases=False, personalize=False):
     result.pop("skills")
     result.pop("samples")
     result.update(
-        year=year, offset=offset, source="你提供的 ChatGPT 导出记录",
+        year=year, offset=offset, source=tr("你提供的 ChatGPT 导出记录","Your ChatGPT export","ChatGPT のエクスポート"),
         web=dict(hours=hours, weekdays=weekdays, lengths=lengths,
                  followups=sum(n > 1 for n in size.values()), longest=max(size.values())),
     )

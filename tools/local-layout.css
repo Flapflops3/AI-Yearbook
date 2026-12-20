@@ -46,3 +46,19 @@
 /* Show only the full, selected work, preserving its proportions */
 .has-cover .press.p0{background:#171819 var(--cover-image) center/contain no-repeat}
 .has-cover .press.p0>*{display:none}
+.quote-deck .lastline h2 span{overflow-wrap:anywhere}
+html:root .catchphrase .quote-deck .lastline h2{flex-wrap:nowrap}
+html:root .catchphrase .quote-deck .lastline.extended h2{font-size:min(5.5vw,84px)}
+.quote-switch{flex-wrap:wrap;row-gap:0}
+.ly-depth>div{width:67%;line-height:1.35;text-wrap:balance}
+.ly-hist,.ly-months,.ly-feature{min-width:0}
+.ly-month{grid-template-columns:auto 1fr}
+.ly-split .ly-hist>div{grid-template-columns:5em minmax(0,1fr) minmax(4em,max-content)}
+.legend{gap:1em;flex-wrap:wrap}
+.ly-split .ly-feature strong{letter-spacing:-.025em}
+html[lang=en] .ly-change .ly-feature strong{font-size:clamp(32px,5vw,98px)}
+html[lang=en] .loc-cal h2{font-size:clamp(26px,4.8vw,84px)}
+@media(max-width:800px){
+ html[lang=en] .ly-change .ly-feature strong{font-size:clamp(32px,10vw,72px)}
+ .ly-depth>div{font-size:14px}
+}

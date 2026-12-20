@@ -4,6 +4,20 @@
 
 使用 Python 3.10 或更新版本。命令从此 Skill 的目录执行，实际运行将输入与输出替换为工作区的绝对路径。Windows 如 python 是商店占位符，查找可用的 Python 或 uv python find。文本版只依赖标准库，处理本地媒体还需要带 libwebp 和 libx264 编码器的 FFmpeg。敏感中间文件放工作目录，不放成品目录
 
+## 先确定本次年报的语言
+
+- 以用户明确指定的输出语言为准。未指定时使用本次请求和当前对话的语言。用户用英语提出请求就交付英文年报，使用日语就交付日文年报，使用中文就交付中文年报。不要根据这份中文说明、示例、操作系统或导出历史里的语言改变本次选择，也不要额外读取私人消息来猜测语言
+- 用同一语言确认授权、编写全部十页的标题、正文、发现与图表、日期、单位、无障碍标签、按钮、导出提示、海报和脱敏版。用户原句与真实作品名保留原文，不把翻译写成原话。自行创作时给 HTML 设置对应的 lang 属性，使用适配该语言的字体并检查窄屏换行
+- 使用内置生成器或提取统计时，英语显式传 `--lang en`，日语传 `--lang ja`，简体中文传 `--lang zh-CN`。手写 report.json 时也要用该语言写入 source、title、intro、stories 及所有自行撰写的字段。交付前核对实际年报、预览、海报和脱敏版的语言，不能只检查文件名和封面
+
+示例命令中的年份、时区和文件名按本次资料调整。命令行的 auto 使用系统语言。直接使用脚本时可传地区代码，例如 en-GB 或 ja-JP
+
+~~~sh
+python AI-Yearbook.zip conversations.json --lang en --out Yearbook.html
+python AI-Yearbook.zip conversations.json --lang ja --out Yearbook-ja.html
+python scripts/yearbook.py showcase --lang zh-CN --out demo.html
+~~~
+
 ## 本地资料先授权
 
 用 SKILL.md 的范围选择明确本次授权。以下命令独立可选，先删掉没有获准的步骤与参数。不要把授权开关写成默认值。仅允许用量时不要执行媒体步骤，仅允许媒体时不要检查会话目录。没有历史许可时从当前对话和使用者给出的材料做，不读取其他本地资料
