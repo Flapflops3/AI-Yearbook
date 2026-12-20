@@ -1,6 +1,6 @@
 <p align="center"><a href="README.md">简体中文</a>　·　<a href="README.ja.md">日本語</a>　·　<strong>English</strong></p>
 
-[![AI Yearbook · A walking yearbook trying to tuck two chat bubbles back between its pages](.github/cover.png)](https://flapflops3.github.io/AI-Yearbook/en.html)
+[![AI Yearbook · A walking yearbook trying to tuck two chat bubbles back between its pages](https://raw.githubusercontent.com/Flapflops3/AI-Yearbook/refs/heads/main/.github/cover.png)](https://flapflops3.github.io/AI-Yearbook/en.html)
 
 <h1 align="center">My Year with AI</h1>
 
